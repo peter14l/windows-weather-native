@@ -1,0 +1,176 @@
+<Page
+    x:Class="WindowsWeather.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:WindowsWeather.ViewModels"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="20" Padding="24,16,24,32" MaxWidth="900" HorizontalAlignment="Stretch">
+
+            <!-- Page Title -->
+            <StackPanel Spacing="2">
+                <TextBlock Text="Settings" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="SemiBold" />
+                <TextBlock Text="Customize measurement units, themes, refresh frequency, and data sources" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+
+            <!-- Group 1: Measurement Units -->
+            <Border
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="20">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Measurement Units" Style="{ThemeResource BodyStrongTextBlockStyle}" FontSize="15" />
+
+                    <!-- Temperature Unit -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Temperature" FontWeight="SemiBold" />
+                            <TextBlock Text="Choose between Celsius (°C) and Fahrenheit (°F)" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" SelectedIndex="{x:Bind ViewModel.SelectedTempUnitIndex, Mode=TwoWay}" SelectionChanged="OnSettingChanged" Width="160">
+                            <ComboBoxItem Content="Celsius (°C)" />
+                            <ComboBoxItem Content="Fahrenheit (°F)" />
+                        </ComboBox>
+                    </Grid>
+
+                    <MenuFlyoutSeparator />
+
+                    <!-- Wind Speed Unit -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Wind Speed" FontWeight="SemiBold" />
+                            <TextBlock Text="Choose preferred wind velocity scale" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" SelectedIndex="{x:Bind ViewModel.SelectedWindUnitIndex, Mode=TwoWay}" SelectionChanged="OnSettingChanged" Width="160">
+                            <ComboBoxItem Content="km/h" />
+                            <ComboBoxItem Content="mph" />
+                            <ComboBoxItem Content="m/s" />
+                            <ComboBoxItem Content="Knots" />
+                        </ComboBox>
+                    </Grid>
+
+                    <MenuFlyoutSeparator />
+
+                    <!-- Atmospheric Pressure -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atmospheric Pressure" FontWeight="SemiBold" />
+                            <TextBlock Text="Select barometer display unit" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" SelectedIndex="{x:Bind ViewModel.SelectedPressureUnitIndex, Mode=TwoWay}" SelectionChanged="OnSettingChanged" Width="160">
+                            <ComboBoxItem Content="hPa / mbar" />
+                            <ComboBoxItem Content="inHg" />
+                            <ComboBoxItem Content="mmHg" />
+                        </ComboBox>
+                    </Grid>
+
+                    <MenuFlyoutSeparator />
+
+                    <!-- Precipitation Unit -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Precipitation" FontWeight="SemiBold" />
+                            <TextBlock Text="Select rainfall and snowfall accumulation unit" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" SelectedIndex="{x:Bind ViewModel.SelectedPrecipUnitIndex, Mode=TwoWay}" SelectionChanged="OnSettingChanged" Width="160">
+                            <ComboBoxItem Content="Millimeters (mm)" />
+                            <ComboBoxItem Content="Inches (in)" />
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Group 2: Appearance & Theme -->
+            <Border
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="20">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Appearance &amp; Backdrop" Style="{ThemeResource BodyStrongTextBlockStyle}" FontSize="15" />
+
+                    <!-- App Theme -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Application Theme" FontWeight="SemiBold" />
+                            <TextBlock Text="Select light, dark, or sync with Windows system setting" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" SelectedIndex="{x:Bind ViewModel.SelectedThemeIndex, Mode=TwoWay}" SelectionChanged="OnSettingChanged" Width="160">
+                            <ComboBoxItem Content="System Default" />
+                            <ComboBoxItem Content="Light" />
+                            <ComboBoxItem Content="Dark" />
+                        </ComboBox>
+                    </Grid>
+
+                    <MenuFlyoutSeparator />
+
+                    <!-- Mica Alt Backdrop Effect -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Mica Alt Material" FontWeight="SemiBold" />
+                            <TextBlock Text="Enable Windows 11 deep Mica Alt translucent window backdrop" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsOn="True" OnContent="Enabled" OffContent="Disabled" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Group 3: Data & Auto-Refresh -->
+            <Border
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="20">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Data &amp; Background Sync" Style="{ThemeResource BodyStrongTextBlockStyle}" FontSize="15" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Auto-Refresh Interval" FontWeight="SemiBold" />
+                            <TextBlock Text="How frequently the app automatically refreshes live forecasts" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" SelectedIndex="{x:Bind ViewModel.SelectedRefreshIntervalIndex, Mode=TwoWay}" SelectionChanged="OnSettingChanged" Width="160">
+                            <ComboBoxItem Content="Every 15 minutes" />
+                            <ComboBoxItem Content="Every 30 minutes" />
+                            <ComboBoxItem Content="Every hour" />
+                            <ComboBoxItem Content="Manual only" />
+                        </ComboBox>
+                    </Grid>
+
+                    <MenuFlyoutSeparator />
+
+                    <!-- Clear Cache -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Cache &amp; Storage" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Bind ViewModel.CacheStatusMessage, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Clear Cache" Command="{x:Bind ViewModel.ClearCacheCommand}" Style="{ThemeResource SubtleButtonStyle}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Group 4: About & Attribution -->
+            <Border
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="20">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="About &amp; Attribution" Style="{ThemeResource BodyStrongTextBlockStyle}" FontSize="15" />
+                    <TextBlock Text="{x:Bind ViewModel.AppVersion}" FontSize="13" FontWeight="SemiBold" />
+                    <TextBlock Text="{x:Bind ViewModel.AttributionText}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

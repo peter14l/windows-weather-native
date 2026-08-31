@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "WindowsWeather (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "WindowsWeather (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

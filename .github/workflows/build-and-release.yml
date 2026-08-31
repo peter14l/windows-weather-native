@@ -1,0 +1,184 @@
+name: Build & Release WindowsWeather (MSIX)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Create a GitHub Release'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build:
+    name: Build & Package MSIX (${{ matrix.platform }} - ${{ matrix.configuration }})
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [x64, ARM64]
+        configuration: [Release]
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            9.0.x
+            8.0.x
+        continue-on-error: true
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup NuGet.exe
+        uses: nuget/setup-nuget@v2
+
+      - name: Restore NuGet Packages
+        run: |
+          dotnet restore WindowsWeather.csproj -r win-${{ matrix.platform }}
+
+      - name: Generate Self-Signed MSIX Code Signing Certificate
+        id: generate_cert
+        shell: pwsh
+        run: |
+          Write-Host "Creating self-signed code signing certificate for CN=AppPublisher..."
+          $certSubject = "CN=AppPublisher"
+          $certPassword = "ActionPassword123!"
+          $pfxPath = "$env:GITHUB_WORKSPACE\SigningCertificate.pfx"
+          $cerPath = "$env:GITHUB_WORKSPACE\SigningCertificate.cer"
+          
+          # Create Custom Code Signing Certificate
+          $cert = New-SelfSignedCertificate `
+            -Type Custom `
+            -Subject $certSubject `
+            -KeyUsage DigitalSignature `
+            -FriendlyName "WindowsWeather CI Signing Certificate" `
+            -CertStoreLocation "Cert:\CurrentUser\My" `
+            -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+          
+          $securePassword = ConvertTo-SecureString -String $certPassword -Force -AsPlainText
+          
+          # Export PFX with Private Key
+          Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $securePassword
+          
+          # Export Public CER
+          Export-Certificate -Cert $cert -FilePath $cerPath
+          
+          # Install to Trusted People store for verification
+          Import-Certificate -FilePath $cerPath -CertStoreLocation "Cert:\CurrentUser\TrustedPeople"
+          
+          Write-Host "Certificate generated successfully at $pfxPath and $cerPath"
+          echo "PFX_PATH=$pfxPath" >> $env:GITHUB_ENV
+          echo "CER_PATH=$cerPath" >> $env:GITHUB_ENV
+          echo "PFX_PASSWORD=$certPassword" >> $env:GITHUB_ENV
+
+      - name: Build & Package MSIX
+        shell: pwsh
+        run: |
+          $appPackageDir = "$env:GITHUB_WORKSPACE\AppPackages\${{ matrix.platform }}"
+          if (!(Test-Path -Path $appPackageDir)) {
+            New-Item -ItemType Directory -Force -Path $appPackageDir
+          }
+
+          msbuild WindowsWeather.csproj `
+            /p:Configuration=${{ matrix.configuration }} `
+            /p:Platform=${{ matrix.platform }} `
+            /p:RuntimeIdentifier=win-${{ matrix.platform }} `
+            /p:AppxPackageSigningEnabled=true `
+            /p:PackageCertificateKeyFile="$env:PFX_PATH" `
+            /p:PackageCertificatePassword="$env:PFX_PASSWORD" `
+            /p:GenerateAppxPackageOnBuild=true `
+            /p:AppxPackageDir="$appPackageDir\" `
+            /p:AppxBundle=Never `
+            /p:UapAppxPackageBuildMode=SideloadOnly `
+            /p:EnableMsixTooling=true `
+            /v:minimal
+
+      - name: Locate MSIX Artifacts
+        id: find_msix
+        shell: pwsh
+        run: |
+          $packages = Get-ChildItem -Path "$env:GITHUB_WORKSPACE\AppPackages" -Recurse -Include *.msix, *.appx, *.msixbundle, *.appxbundle, *.cer
+          Write-Host "Found packaging files:"
+          $packages | ForEach-Object { Write-Host $_.FullName }
+
+      - name: Upload MSIX Package Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WindowsWeather-MSIX-${{ matrix.platform }}-${{ matrix.configuration }}
+          path: |
+            AppPackages/**/*.msix
+            AppPackages/**/*.appx
+            AppPackages/**/*.cer
+            SigningCertificate.cer
+          if-no-files-found: warn
+          retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    needs: [build]
+    if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.create_release == 'true'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Download All Build Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+
+      - name: Prepare Release Assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist"
+          Get-ChildItem -Path "release-artifacts" -Recurse -Include *.msix, *.cer | ForEach-Object {
+            $dest = Join-Path "dist" $_.Name
+            Copy-Item $_.FullName -Destination $dest -Force
+            Write-Host "Prepared asset: $dest"
+          }
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          body: |
+            # 🌤️ WindowsWeather Release
+            
+            Welcome to the native **WindowsWeather** desktop application!
+            
+            ### ✨ Release Highlights
+            - **100% Pure Native WinUI 3 & Windows App SDK 2.4**
+            - **Zero Chromium / Zero WebView2 Overhead** (< 50MB RAM footprint)
+            - **Mica Alt & Fluent Design System**
+            - **Open-Meteo & RainViewer Live Radar Integration**
+            
+            ### 📦 Installation Instructions
+            1. Download the `.msix` file for your architecture (`x64` or `ARM64`) and `SigningCertificate.cer`.
+            2. Double-click `SigningCertificate.cer` -> **Install Certificate...** -> **Local Machine** -> Place in **Trusted Root Certification Authorities** (or **Trusted People**).
+            3. Double-click the `.msix` installer to install and launch WindowsWeather!

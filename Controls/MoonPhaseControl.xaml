@@ -1,0 +1,45 @@
+<UserControl
+    x:Class="WindowsWeather.Controls.MoonPhaseControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="120"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Phase percentage & illumination header -->
+        <TextBlock Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}">
+            <Run Text="{x:Bind PhasePercentageText, Mode=OneWay}"/>
+            <Run Text=" illuminated" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        </TextBlock>
+
+        <!-- Moon Phase Canvas Drawing -->
+        <Grid Grid.Row="1" Width="100" Height="100" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <!-- Dark Moon Sphere Background -->
+            <Ellipse Width="100" Height="100" Fill="#1E232A" Stroke="{ThemeResource CardStrokeColorDefaultBrush}" StrokeThickness="1"/>
+
+            <!-- Dynamic Moon Illuminated Fraction Geometry -->
+            <Path x:Name="IlluminatedMoonPath" Fill="#F5F6FA"/>
+
+            <!-- Subtle Crater/Surface Texture Overlay -->
+            <Canvas Width="100" Height="100" Opacity="0.15">
+                <Ellipse Width="16" Height="16" Fill="Black" Canvas.Left="24" Canvas.Top="30"/>
+                <Ellipse Width="22" Height="22" Fill="Black" Canvas.Left="55" Canvas.Top="45"/>
+                <Ellipse Width="12" Height="12" Fill="Black" Canvas.Left="40" Canvas.Top="65"/>
+                <Ellipse Width="8" Height="8" Fill="Black" Canvas.Left="70" Canvas.Top="25"/>
+            </Canvas>
+        </Grid>
+
+        <!-- Phase Name & Next Full Moon -->
+        <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,10,0,0">
+            <TextBlock Text="{x:Bind PhaseName, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" HorizontalAlignment="Center"/>
+            <TextBlock Text="{x:Bind NextFullMoonText, Mode=OneWay}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

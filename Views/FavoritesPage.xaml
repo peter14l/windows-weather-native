@@ -1,0 +1,96 @@
+<Page
+    x:Class="WindowsWeather.Views.FavoritesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:WindowsWeather.Models"
+    xmlns:vm="using:WindowsWeather.ViewModels"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="16" Padding="24,16,24,32" MaxWidth="1300" HorizontalAlignment="Stretch">
+
+            <!-- Header with Search & Add -->
+            <Grid ColumnDefinitions="*,340">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Favorite Locations" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="SemiBold" />
+                    <TextBlock Text="Manage your saved cities and pinned locations" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+
+                <!-- Search box to add new favorite -->
+                <AutoSuggestBox
+                    Grid.Column="1"
+                    PlaceholderText="Search city to add..."
+                    QueryIcon="Find"
+                    ItemsSource="{x:Bind ViewModel.SearchResults, Mode=OneWay}"
+                    TextChanged="OnSearchTextChanged"
+                    SuggestionChosen="OnSuggestionChosen"
+                    VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- Grid of Saved Cities -->
+            <GridView
+                ItemsSource="{x:Bind ViewModel.FavoriteLocations, Mode=OneWay}"
+                SelectionMode="None"
+                IsItemClickEnabled="True"
+                ItemClick="OnCityCardClick"
+                HorizontalAlignment="Stretch">
+                <GridView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <ItemsWrapGrid Orientation="Horizontal" ItemWidth="280" ItemHeight="150" />
+                    </ItemsPanelTemplate>
+                </GridView.ItemsPanel>
+                <GridView.ItemTemplate>
+                    <DataTemplate x:DataType="models:LocationItem">
+                        <Border
+                            Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="16"
+                            Margin="6"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch">
+                            <Grid RowDefinitions="Auto,*,Auto">
+                                <!-- Top Row: City Name, State, Country and Context Menu -->
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="{x:Bind Name}" Style="{ThemeResource BodyStrongTextBlockStyle}" FontSize="15" />
+                                        <TextBlock Text="{x:Bind Country}" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                    </StackPanel>
+
+                                    <!-- Quick actions button -->
+                                    <Button Grid.Column="1" Style="{ThemeResource SubtleButtonStyle}" Padding="6,4">
+                                        <FontIcon Glyph="&#xE712;" FontSize="12" />
+                                        <Button.Flyout>
+                                            <MenuFlyout>
+                                                <MenuFlyoutItem Text="Pin to Top" Icon="Up" Click="OnPinToTopClick" />
+                                                <MenuFlyoutItem Text="Set as Default" Icon="Home" Click="OnSetDefaultClick" />
+                                                <MenuFlyoutSeparator />
+                                                <MenuFlyoutItem Text="Remove" Icon="Delete" Click="OnRemoveClick" />
+                                            </MenuFlyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Middle Row: Temp and Weather Icon -->
+                                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" VerticalAlignment="Center" Margin="0,8,0,8">
+                                    <TextBlock Text="{x:Bind FormattedTemp}" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <FontIcon Grid.Column="1" Glyph="{x:Bind WeatherIconGlyph}" FontSize="28" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                </Grid>
+
+                                <!-- Bottom Row: Condition Text & Coordinates -->
+                                <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{x:Bind ConditionText}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind FormattedCoordinates}" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </GridView.ItemTemplate>
+            </GridView>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

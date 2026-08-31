@@ -1,0 +1,44 @@
+<UserControl
+    x:Class="WindowsWeather.Controls.WeatherCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Border
+        Background="{ThemeResource LayerFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="8"
+        Padding="16"
+        Margin="4">
+        <Grid RowDefinitions="Auto,*">
+            <!-- Header -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
+                <FontIcon
+                    Grid.Column="0"
+                    Glyph="{x:Bind HeaderIcon, Mode=OneWay}"
+                    FontSize="16"
+                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center" />
+                <TextBlock
+                    Grid.Column="1"
+                    Text="{x:Bind Title, Mode=OneWay}"
+                    Style="{ThemeResource BodyStrongTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    VerticalAlignment="Center" />
+                <ContentPresenter
+                    Grid.Column="2"
+                    Content="{x:Bind HeaderTrailingContent, Mode=OneWay}"
+                    VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- Card Body Content -->
+            <ContentPresenter
+                Grid.Row="1"
+                Content="{x:Bind CardContent, Mode=OneWay}" />
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,80 @@
+# ====================================================================
+# WindowsWeather - Git Ignore Configuration
+# ====================================================================
+
+# Build & Compilation Outputs
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Aa]rtifacts/
+[Dd]ist/
+release-artifacts/
+
+# Visual Studio & IDE Workspace
+.vs/
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+_ReSharper*/
+
+# Windows App SDK / WinUI 3 & MSIX Packaging Outputs
+AppPackages/
+BundleArtifacts/
+PackageArtifacts/
+Generated Files/
+Generated\ Files/
+*_wpftmp.csproj
+*.msix
+*.msixbundle
+*.msixupload
+*.appx
+*.appxbundle
+*.appxupload
+
+# Certificates & Signing Keys (Do NOT commit private keys)
+*.pfx
+*.p12
+*.cer
+*.key
+*.snk
+SigningCertificate.*
+
+# Publish & Deployment Outputs
+publish/
+PublishScripts/
+*.pubxml.user
+
+# Logs and Diagnostics
+[Ll]og/
+[Ll]ogs/
+*.log
+*.binlog
+
+# Test Results & Code Coverage
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+*.dotCover
+
+# NuGet Package Artifacts
+*.nupkg
+*.snupkg
+*.nuget.props
+*.nuget.targets
+project.lock.json
+
+# OS Specific Temporary Files
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+.DS_Store

@@ -1,0 +1,97 @@
+<UserControl
+    x:Class="WindowsWeather.Controls.WeatherTrendChartControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid RowSpacing="16">
+        <Grid.RowDefinitions>
+            <!-- Chart Selector Tabs -->
+            <RowDefinition Height="Auto"/>
+            <!-- Trend Chart Canvas Area -->
+            <RowDefinition Height="220"/>
+            <!-- Monthly Climate Donut Breakdown -->
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header Legend -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Text="Historical Climate Trends" Style="{ThemeResource SubtitleTextBlockStyle}" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Rectangle Width="12" Height="12" RadiusX="3" RadiusY="3" Fill="#E74C3C"/>
+                    <TextBlock Text="Max Temp" Style="{ThemeResource CaptionTextBlockStyle}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Rectangle Width="12" Height="12" RadiusX="3" RadiusY="3" Fill="#3498DB"/>
+                    <TextBlock Text="Min Temp" Style="{ThemeResource CaptionTextBlockStyle}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Rectangle Width="12" Height="12" RadiusX="3" RadiusY="3" Fill="#95A5A6"/>
+                    <TextBlock Text="Historical Avg" Style="{ThemeResource CaptionTextBlockStyle}"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- Interactive Bezier Curve Chart Canvas -->
+        <Grid Grid.Row="1">
+            <Canvas x:Name="ChartCanvas" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    PointerMoved="OnChartPointerMoved" PointerExited="OnChartPointerExited" SizeChanged="OnChartSizeChanged"/>
+
+            <!-- Interactive Cursor Line & Tooltip Card -->
+            <Canvas x:Name="CursorOverlayCanvas" IsHitTestVisible="False">
+                <Line x:Name="CursorLine" Stroke="{ThemeResource AccentFillColorDefaultBrush}" StrokeThickness="1.5" StrokeDashArray="2 2" Visibility="Collapsed"/>
+                
+                <Border x:Name="CursorTooltip" Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="8,4" Visibility="Collapsed">
+                    <StackPanel Spacing="2">
+                        <TextBlock x:Name="TooltipTitle" Text="Label" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="Bold"/>
+                        <TextBlock x:Name="TooltipMax" Text="Max: 24°C" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="#E74C3C"/>
+                        <TextBlock x:Name="TooltipMin" Text="Min: 14°C" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="#3498DB"/>
+                    </StackPanel>
+                </Border>
+            </Canvas>
+        </Grid>
+
+        <!-- Monthly Weather Breakdown Donut Chart -->
+        <Border Grid.Row="2" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+            <Grid ColumnDefinitions="Auto,*">
+                <!-- Donut Canvas -->
+                <Grid Grid.Column="0" Width="120" Height="120" Margin="0,0,16,0">
+                    <Canvas x:Name="DonutCanvas" Width="120" Height="120" Loaded="OnDonutCanvasLoaded"/>
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock x:Name="DonutCenterVal" Text="30" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Days" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Donut Legend Details -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+                    <TextBlock Text="Monthly Weather Distribution" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="10" Height="10" Fill="#F1C40F" VerticalAlignment="Center"/>
+                            <TextBlock Text="Sunny / Clear" Style="{ThemeResource CaptionTextBlockStyle}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="18 days (60%)" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="10" Height="10" Fill="#95A5A6" VerticalAlignment="Center"/>
+                            <TextBlock Text="Cloudy / Overcast" Style="{ThemeResource CaptionTextBlockStyle}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="7 days (23%)" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="10" Height="10" Fill="#3498DB" VerticalAlignment="Center"/>
+                            <TextBlock Text="Rain / Showers" Style="{ThemeResource CaptionTextBlockStyle}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="5 days (17%)" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold"/>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,184 @@
+<Page
+    x:Class="WindowsWeather.Views.MapsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:converters="using:WindowsWeather.Converters"
+    xmlns:models="using:WindowsWeather.Models"
+    xmlns:vm="using:WindowsWeather.ViewModels"
+    mc:Ignorable="d">
+
+    <Page.Resources>
+        <converters:BoolToVisibilityConverterWrapper x:Key="BoolToVis" />
+    </Page.Resources>
+
+    <Grid>
+        <!-- Map Canvas / Visual Background Simulation -->
+        <Grid Background="#0F172A">
+            <!-- Decorative Map Grid Lines / Geography representation -->
+            <Canvas HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Opacity="0.15">
+                <Path Stroke="#38BDF8" StrokeThickness="1.5" Data="M 0,200 Q 250,150 500,220 T 1000,180 T 1500,240" />
+                <Path Stroke="#38BDF8" StrokeThickness="1.5" Data="M 0,400 Q 300,350 600,420 T 1200,380 T 1600,450" />
+                <Path Stroke="#38BDF8" StrokeThickness="1.5" Data="M 0,600 Q 200,650 500,580 T 1100,620 T 1500,590" />
+                <Path Stroke="#64748B" StrokeThickness="0.8" StrokeDashArray="4,4" Data="M 200,0 L 200,1000 M 500,0 L 500,1000 M 800,0 L 800,1000 M 1100,0 L 1100,1000 M 1400,0 L 1400,1000" />
+            </Canvas>
+
+            <!-- Weather Radar Heatmap / Clouds overlay representation -->
+            <Canvas HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <!-- Dynamic radar spot centered around current location -->
+                <Ellipse Width="340" Height="260" Canvas.Left="350" Canvas.Top="200" Opacity="0.35">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#0038BDF8" Offset="1.0" />
+                            <GradientStop Color="#5538BDF8" Offset="0.6" />
+                            <GradientStop Color="#AA10B981" Offset="0.3" />
+                            <GradientStop Color="#DDF59E0B" Offset="0.1" />
+                            <GradientStop Color="#FFEE4444" Offset="0.0" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Width="220" Height="180" Canvas.Left="580" Canvas.Top="320" Opacity="0.4">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#0038BDF8" Offset="1.0" />
+                            <GradientStop Color="#8838BDF8" Offset="0.5" />
+                            <GradientStop Color="#CC10B981" Offset="0.2" />
+                            <GradientStop Color="#EEF59E0B" Offset="0.0" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+
+                <!-- City Pin Indicator -->
+                <Border
+                    Canvas.Left="510"
+                    Canvas.Top="310"
+                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="10,6"
+                    Shadow="{ThemeResource Elevation4}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE707;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{x:Bind ViewModel.CurrentLocation.DisplayName, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock Text="{x:Bind ViewModel.CurrentLocation.FormattedTemp, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                    </StackPanel>
+                </Border>
+            </Canvas>
+        </Grid>
+
+        <!-- Top Floating Controls: Map Layer Selection Bar (Screenshot 7) -->
+        <Border
+            HorizontalAlignment="Center"
+            VerticalAlignment="Top"
+            Margin="0,20,0,0"
+            Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="24"
+            Padding="8,6"
+            Shadow="{ThemeResource Elevation4}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button Content="Radar" Click="OnLayerButtonClick" Tag="Radar" Style="{ThemeResource AccentButtonStyle}" CornerRadius="18" Padding="14,6" FontSize="13" />
+                <Button Content="Precipitation" Click="OnLayerButtonClick" Tag="Precipitation" Style="{ThemeResource SubtleButtonStyle}" CornerRadius="18" Padding="14,6" FontSize="13" />
+                <Button Content="Temperature" Click="OnLayerButtonClick" Tag="Temperature" Style="{ThemeResource SubtleButtonStyle}" CornerRadius="18" Padding="14,6" FontSize="13" />
+                <Button Content="Wind" Click="OnLayerButtonClick" Tag="Wind" Style="{ThemeResource SubtleButtonStyle}" CornerRadius="18" Padding="14,6" FontSize="13" />
+                <Button Content="Clouds" Click="OnLayerButtonClick" Tag="Clouds" Style="{ThemeResource SubtleButtonStyle}" CornerRadius="18" Padding="14,6" FontSize="13" />
+                <Button Content="Satellite" Click="OnLayerButtonClick" Tag="Satellite" Style="{ThemeResource SubtleButtonStyle}" CornerRadius="18" Padding="14,6" FontSize="13" />
+            </StackPanel>
+        </Border>
+
+        <!-- Right Zoom & View Controls -->
+        <StackPanel
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center"
+            Margin="0,0,24,0"
+            Spacing="8">
+            <Button
+                Style="{ThemeResource AcrylicBackgroundButtonStyle}"
+                CornerRadius="8"
+                Width="42"
+                Height="42"
+                Command="{x:Bind ViewModel.ZoomInCommand}"
+                ToolTipService.ToolTip="Zoom In">
+                <FontIcon Glyph="&#xE710;" FontSize="16" />
+            </Button>
+            <Button
+                Style="{ThemeResource AcrylicBackgroundButtonStyle}"
+                CornerRadius="8"
+                Width="42"
+                Height="42"
+                Command="{x:Bind ViewModel.ZoomOutCommand}"
+                ToolTipService.ToolTip="Zoom Out">
+                <FontIcon Glyph="&#xE738;" FontSize="16" />
+            </Button>
+            <Button
+                Style="{ThemeResource AcrylicBackgroundButtonStyle}"
+                CornerRadius="8"
+                Width="42"
+                Height="42"
+                ToolTipService.ToolTip="Reset Location">
+                <FontIcon Glyph="&#xE81D;" FontSize="16" />
+            </Button>
+        </StackPanel>
+
+        <!-- Bottom Time Scrubber & Radar Animation Controls (Screenshot 7) -->
+        <Border
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Bottom"
+            Margin="32,0,32,24"
+            Background="{ThemeResource LayerFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="16"
+            Padding="20,14"
+            Shadow="{ThemeResource Elevation4}">
+            <Grid RowDefinitions="Auto,Auto">
+                <!-- Play/Pause, Timestamp display, and Range selector -->
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <Button
+                            Style="{ThemeResource AccentButtonStyle}"
+                            CornerRadius="20"
+                            Width="40"
+                            Height="40"
+                            Padding="0"
+                            Command="{x:Bind ViewModel.TogglePlayPauseCommand}">
+                            <FontIcon Glyph="{x:Bind ViewModel.IsPlaying, Converter={StaticResource BoolToVis}, ConverterParameter='PlayPause', Mode=OneWay}" FontSize="14" />
+                        </Button>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind ViewModel.ActiveFrame.FormattedTime, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Text="Past Radar Frame" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Middle Active Layer Indicator -->
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                        <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="10" Padding="10,4">
+                            <TextBlock Text="{x:Bind ViewModel.SelectedLayerName, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" />
+                        </Border>
+                        <TextBlock Text="Updated 2 mins ago" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- Right Range Selector -->
+                    <ComboBox
+                        Grid.Column="2"
+                        ItemsSource="{x:Bind ViewModel.AvailableTimeSpans}"
+                        SelectedItem="{x:Bind ViewModel.TimeSpanOption, Mode=TwoWay}"
+                        Width="120"
+                        VerticalAlignment="Center" />
+                </Grid>
+
+                <!-- Slider Scrub Timeline Bar -->
+                <Slider
+                    Grid.Row="1"
+                    Minimum="0"
+                    Maximum="9"
+                    Value="{x:Bind ViewModel.ActiveFrameIndex, Mode=TwoWay}"
+                    VerticalAlignment="Center"
+                    Margin="0,4,0,0" />
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

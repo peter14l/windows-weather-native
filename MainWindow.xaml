@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="WindowsWeather.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:WindowsWeather.Models"
+    xmlns:vm="using:WindowsWeather.ViewModels"
+    Title="Weather"
+    mc:Ignorable="d">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop Kind="BaseAlt" />
+    </Window.SystemBackdrop>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Custom Draggable TitleBar (WinUI 3 Header) -->
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Height="48" ColumnDefinitions="Auto,*,Auto,Auto" Padding="12,0,140,0" Background="Transparent">
+            <!-- Left: App Icon & Title -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,16,0">
+                <FontIcon Glyph="&#xE706;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock Text="Weather" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Middle Left: Quick City Pills Strip -->
+            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" VerticalAlignment="Center" Margin="0,0,12,0">
+                <ItemsControl ItemsSource="{x:Bind ViewModel.SavedLocations, Mode=OneWay}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="6" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:LocationItem">
+                            <Button
+                                Style="{ThemeResource SubtleButtonStyle}"
+                                CornerRadius="14"
+                                Padding="10,4"
+                                Click="OnCityPillClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="{x:Bind Name}" FontSize="12" />
+                                    <TextBlock Text="{x:Bind FormattedTemp}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Middle Right: Search AutoSuggestBox -->
+            <AutoSuggestBox
+                Grid.Column="2"
+                Width="240"
+                PlaceholderText="Search city or location..."
+                QueryIcon="Find"
+                ItemsSource="{x:Bind ViewModel.SearchSuggestions, Mode=OneWay}"
+                TextChanged="OnSearchTextChanged"
+                SuggestionChosen="OnSuggestionChosen"
+                VerticalAlignment="Center"
+                Margin="0,0,12,0" />
+
+            <!-- Right: Action Buttons (Refresh, Favorite Pin, Unit Toggle, Theme Toggle) -->
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <!-- Refresh Button -->
+                <Button Style="{ThemeResource SubtleButtonStyle}" Command="{x:Bind ViewModel.RefreshCommand}" ToolTipService.ToolTip="Refresh Forecast">
+                    <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                </Button>
+
+                <!-- Unit Switch °C / °F -->
+                <Button Style="{ThemeResource SubtleButtonStyle}" Command="{x:Bind ViewModel.ToggleTemperatureUnitCommand}" ToolTipService.ToolTip="Toggle °C / °F">
+                    <TextBlock Text="{x:Bind ViewModel.TemperatureUnitLabel, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" />
+                </Button>
+
+                <!-- Theme Toggle -->
+                <Button Style="{ThemeResource SubtleButtonStyle}" Command="{x:Bind ViewModel.ToggleThemeCommand}" ToolTipService.ToolTip="Toggle Theme">
+                    <FontIcon Glyph="&#xE708;" FontSize="13" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- NavigationView & Frame for Page Navigation -->
+        <NavigationView
+            x:Name="NavView"
+            Grid.Row="1"
+            PaneDisplayMode="LeftCompact"
+            IsBackButtonVisible="Collapsed"
+            IsSettingsVisible="True"
+            SelectionChanged="OnNavViewSelectionChanged">
+
+            <NavigationView.MenuItems>
+                <NavigationViewItem Tag="Forecast" Content="Forecast">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE706;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Tag="Maps" Content="Weather Maps">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE81D;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Tag="Historical" Content="Historical Trends">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE9D2;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Tag="Calendar" Content="Monthly Calendar">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE787;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Tag="Favorites" Content="Saved Locations">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE734;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <Frame x:Name="ContentFrame">
+                <Frame.ContentTransitions>
+                    <TransitionCollection>
+                        <NavigationThemeTransition />
+                    </TransitionCollection>
+                </Frame.ContentTransitions>
+            </Frame>
+        </NavigationView>
+
+    </Grid>
+</Window>
