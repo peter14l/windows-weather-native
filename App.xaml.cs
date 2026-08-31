@@ -1,4 +1,4 @@
-﻿using Windows.ApplicationModel;
+using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
@@ -30,6 +30,14 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        this.UnhandledException += (s, e) =>
+        {
+            try
+            {
+                System.IO.File.AppendAllText("F:\\Weather\\app_error.log", $"[ERROR {DateTime.Now}]: {e.Exception}\n{e.Message}\n\n");
+            }
+            catch { }
+        };
     }
 
     /// <summary>
@@ -38,7 +46,17 @@ public partial class App : Application
     /// <param name="args">Details about the launch request and process.</param>
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
-        _window = new MainWindow();
-        _window.Activate();
+        try
+        {
+            System.IO.File.AppendAllText("F:\\Weather\\startup.log", $"OnLaunched called at {DateTime.Now}\n");
+            _window = new MainWindow();
+            System.IO.File.AppendAllText("F:\\Weather\\startup.log", $"MainWindow created, activating window...\n");
+            _window.Activate();
+            System.IO.File.AppendAllText("F:\\Weather\\startup.log", $"_window.Activate() completed successfully!\n");
+        }
+        catch (Exception ex)
+        {
+            System.IO.File.AppendAllText("F:\\Weather\\startup.log", $"Exception in OnLaunched: {ex}\n");
+        }
     }
 }

@@ -14,19 +14,41 @@ public sealed partial class MainWindow : Window
 
     public MainWindow()
     {
-        this.InitializeComponent();
-
-        ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBar);
-
-        // Initial default navigation to ForecastPage
-        ContentFrame.Navigate(typeof(ForecastPage), null, new DrillInNavigationTransitionInfo());
-        if (NavView.MenuItems.Count > 0)
+        try
         {
-            NavView.SelectedItem = NavView.MenuItems[0];
-        }
+            System.IO.File.AppendAllText("F:\\Weather\\startup.log", $"MainWindow.ctor start\n");
+            this.InitializeComponent();
+            System.IO.File.AppendAllText("F:\\Weather\\startup.log", $"MainWindow.InitializeComponent done\n");
 
-        _ = ViewModel.RefreshAsync();
+            this.Title = "Weather";
+            ExtendsContentIntoTitleBar = true;
+            SetTitleBar(AppTitleBar);
+
+            try
+            {
+                if (this.AppWindow != null)
+                {
+                    this.AppWindow.Title = "Weather";
+                    this.AppWindow.Resize(new Windows.Graphics.SizeInt32(1300, 840));
+                    this.AppWindow.Show(true);
+                }
+            }
+            catch { }
+
+            // Initial default navigation to ForecastPage
+            ContentFrame.Navigate(typeof(ForecastPage), null, new DrillInNavigationTransitionInfo());
+            if (NavView.MenuItems.Count > 0)
+            {
+                NavView.SelectedItem = NavView.MenuItems[0];
+            }
+
+            _ = ViewModel.RefreshAsync();
+            System.IO.File.AppendAllText("F:\\Weather\\startup.log", $"MainWindow.ctor completed successfully\n");
+        }
+        catch (Exception ex)
+        {
+            System.IO.File.AppendAllText("F:\\Weather\\startup.log", $"Exception in MainWindow ctor: {ex}\n");
+        }
     }
 
     private void OnNavViewSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
