@@ -202,9 +202,43 @@ public class LocationService : ILocationService
 
     private async Task<LocationItem?> GetLocationByIpAsync(CancellationToken cancellationToken)
     {
+        // 1. Try freeipapi.com (HTTPS)
         try
         {
-            // Using ip-api.com (non-commercial free endpoint)
+            string url = "https://freeipapi.com/api/json";
+            var doc = await _httpClient.GetFromJsonAsync<JsonElement>(url, cancellationToken);
+            if (doc.TryGetProperty("latitude", out var latEl) && doc.TryGetProperty("longitude", out var lonEl))
+            {
+                double lat = latEl.GetDouble();
+                double lon = lonEl.GetDouble();
+                string city = doc.TryGetProperty("cityName", out var c) ? c.GetString() ?? "" : "";
+                string region = doc.TryGetProperty("regionName", out var r) ? r.GetString() ?? "" : "";
+                string country = doc.TryGetProperty("countryName", out var cntry) ? cntry.GetString() ?? "" : "";
+                string countryCode = doc.TryGetProperty("countryCode", out var cc) ? cc.GetString() ?? "" : "";
+
+                if (lat != 0 || lon != 0)
+                {
+                    return new LocationItem
+                    {
+                        Name = !string.IsNullOrWhiteSpace(city) ? city : "Current Location",
+                        State = region,
+                        Country = country,
+                        CountryCode = countryCode,
+                        Latitude = lat,
+                        Longitude = lon,
+                        IsCurrentLocation = true
+                    };
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[LocationService] freeipapi failed: {ex.Message}");
+        }
+
+        // 2. Try ip-api.com (HTTP)
+        try
+        {
             string url = "http://ip-api.com/json/?fields=status,message,country,countryCode,regionName,city,lat,lon,timezone";
             var doc = await _httpClient.GetFromJsonAsync<JsonElement>(url, cancellationToken);
 
@@ -226,13 +260,14 @@ public class LocationService : ILocationService
                     CountryCode = countryCode,
                     Latitude = lat,
                     Longitude = lon,
-                    Timezone = timezone
+                    Timezone = timezone,
+                    IsCurrentLocation = true
                 };
             }
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[LocationService] IP Geolocation service failed: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"[LocationService] ip-api failed: {ex.Message}");
         }
 
         return null;
