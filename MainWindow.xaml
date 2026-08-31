@@ -10,11 +10,7 @@
     Title="Weather"
     mc:Ignorable="d">
 
-    <Window.SystemBackdrop>
-        <MicaBackdrop Kind="BaseAlt" />
-    </Window.SystemBackdrop>
-
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,*" Loaded="OnRootGridLoaded">
 
         <!-- Custom Draggable TitleBar (WinUI 3 Header) -->
         <Grid x:Name="AppTitleBar" Grid.Row="0" Height="48" ColumnDefinitions="Auto,*,Auto,Auto" Padding="12,0,140,0" Background="Transparent">

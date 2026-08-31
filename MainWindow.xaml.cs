@@ -14,41 +14,36 @@ public sealed partial class MainWindow : Window
 
     public MainWindow()
     {
+        this.InitializeComponent();
+        this.Title = "Weather";
+
         try
         {
-            System.IO.File.AppendAllText("F:\\Weather\\startup.log", $"MainWindow.ctor start\n");
-            this.InitializeComponent();
-            System.IO.File.AppendAllText("F:\\Weather\\startup.log", $"MainWindow.InitializeComponent done\n");
+            this.SystemBackdrop = new Microsoft.UI.Xaml.Media.MicaBackdrop
+            {
+                Kind = Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt
+            };
+        }
+        catch { }
 
-            this.Title = "Weather";
+        // Initial default navigation to ForecastPage
+        ContentFrame.Navigate(typeof(ForecastPage), null, new DrillInNavigationTransitionInfo());
+        if (NavView.MenuItems.Count > 0)
+        {
+            NavView.SelectedItem = NavView.MenuItems[0];
+        }
+
+        _ = ViewModel.RefreshAsync();
+    }
+
+    private void OnRootGridLoaded(object sender, RoutedEventArgs e)
+    {
+        try
+        {
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
-
-            try
-            {
-                if (this.AppWindow != null)
-                {
-                    this.AppWindow.Title = "Weather";
-                    this.AppWindow.Resize(new Windows.Graphics.SizeInt32(1300, 840));
-                    this.AppWindow.Show(true);
-                }
-            }
-            catch { }
-
-            // Initial default navigation to ForecastPage
-            ContentFrame.Navigate(typeof(ForecastPage), null, new DrillInNavigationTransitionInfo());
-            if (NavView.MenuItems.Count > 0)
-            {
-                NavView.SelectedItem = NavView.MenuItems[0];
-            }
-
-            _ = ViewModel.RefreshAsync();
-            System.IO.File.AppendAllText("F:\\Weather\\startup.log", $"MainWindow.ctor completed successfully\n");
         }
-        catch (Exception ex)
-        {
-            System.IO.File.AppendAllText("F:\\Weather\\startup.log", $"Exception in MainWindow ctor: {ex}\n");
-        }
+        catch { }
     }
 
     private void OnNavViewSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
@@ -104,4 +99,10 @@ public sealed partial class MainWindow : Window
             ContentFrame.Navigate(typeof(ForecastPage), loc, new DrillInNavigationTransitionInfo());
         }
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
 }
