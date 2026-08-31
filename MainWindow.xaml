@@ -83,6 +83,7 @@
             PaneDisplayMode="LeftCompact"
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="True"
+            ItemInvoked="OnNavViewItemInvoked"
             SelectionChanged="OnNavViewSelectionChanged">
 
             <NavigationView.MenuItems>

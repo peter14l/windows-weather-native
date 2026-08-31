@@ -73,6 +73,39 @@ public partial class MainViewModel : ObservableObject
         SelectedLocation = settings.DefaultLocation ?? (SavedLocations.Count > 0 ? SavedLocations[0] : WeatherService.GetPredefinedCities()[0]);
     }
 
+    public async Task InitializeWithCurrentLocationAsync()
+    {
+        try
+        {
+            StatusMessage = "Detecting location...";
+            var locationService = new LocationService();
+            var detected = await locationService.GetCurrentLocationAsync();
+            if (detected != null)
+            {
+                SelectedLocation = detected;
+                bool exists = false;
+                foreach (var l in SavedLocations)
+                {
+                    if (l.Name.Equals(detected.Name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists)
+                {
+                    SavedLocations.Insert(0, detected);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[MainViewModel] Geolocation failed: {ex.Message}");
+        }
+
+        await RefreshAsync();
+    }
+
     [RelayCommand]
     public async Task RefreshAsync()
     {

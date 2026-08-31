@@ -13,6 +13,16 @@ public sealed partial class ForecastPage : Page
     public ForecastPage()
     {
         this.InitializeComponent();
+        if (MainViewModel.Current != null)
+        {
+            MainViewModel.Current.PropertyChanged += async (s, e) =>
+            {
+                if (e.PropertyName == nameof(MainViewModel.SelectedLocation) && MainViewModel.Current.SelectedLocation != null)
+                {
+                    await ViewModel.InitializeAsync(MainViewModel.Current.SelectedLocation);
+                }
+            };
+        }
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)

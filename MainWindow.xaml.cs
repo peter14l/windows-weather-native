@@ -33,7 +33,7 @@ public sealed partial class MainWindow : Window
             NavView.SelectedItem = NavView.MenuItems[0];
         }
 
-        _ = ViewModel.RefreshAsync();
+        _ = ViewModel.InitializeWithCurrentLocationAsync();
     }
 
     private void OnRootGridLoaded(object sender, RoutedEventArgs e)
@@ -46,6 +46,20 @@ public sealed partial class MainWindow : Window
         catch { }
     }
 
+    private void OnNavViewItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    {
+        if (args.IsSettingsInvoked)
+        {
+            ContentFrame.Navigate(typeof(SettingsPage), null, new DrillInNavigationTransitionInfo());
+            return;
+        }
+
+        if (args.InvokedItemContainer is NavigationViewItem item && item.Tag is string tag)
+        {
+            NavigateToTag(tag);
+        }
+    }
+
     private void OnNavViewSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         if (args.IsSettingsSelected)
@@ -56,20 +70,25 @@ public sealed partial class MainWindow : Window
 
         if (args.SelectedItem is NavigationViewItem item && item.Tag is string tag)
         {
-            Type? pageType = tag switch
-            {
-                "Forecast" => typeof(ForecastPage),
-                "Maps" => typeof(MapsPage),
-                "Historical" => typeof(HistoricalPage),
-                "Calendar" => typeof(CalendarPage),
-                "Favorites" => typeof(FavoritesPage),
-                _ => typeof(ForecastPage)
-            };
+            NavigateToTag(tag);
+        }
+    }
 
-            if (pageType != null && ContentFrame.CurrentSourcePageType != pageType)
-            {
-                ContentFrame.Navigate(pageType, ViewModel.SelectedLocation, new DrillInNavigationTransitionInfo());
-            }
+    private void NavigateToTag(string tag)
+    {
+        Type? pageType = tag switch
+        {
+            "Forecast" => typeof(ForecastPage),
+            "Maps" => typeof(MapsPage),
+            "Historical" => typeof(HistoricalPage),
+            "Calendar" => typeof(CalendarPage),
+            "Favorites" => typeof(FavoritesPage),
+            _ => typeof(ForecastPage)
+        };
+
+        if (pageType != null)
+        {
+            ContentFrame.Navigate(pageType, ViewModel.SelectedLocation, new DrillInNavigationTransitionInfo());
         }
     }
 
