@@ -131,6 +131,24 @@
                 <StackPanel Spacing="16">
                     <TextBlock Text="Data &amp; Background Sync" Style="{ThemeResource BodyStrongTextBlockStyle}" FontSize="15" />
 
+                    <!-- Startup Location -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Startup Location" FontWeight="SemiBold" />
+                            <TextBlock Text="Default location to display when the application opens" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ComboBox
+                            Grid.Column="1"
+                            ItemsSource="{x:Bind ViewModel.SavedLocations, Mode=OneWay}"
+                            SelectedItem="{x:Bind ViewModel.SelectedDefaultLocation, Mode=TwoWay}"
+                            DisplayMemberPath="DisplayName"
+                            SelectionChanged="OnSettingChanged"
+                            PlaceholderText="Choose startup city..."
+                            Width="200" />
+                    </Grid>
+
+                    <MenuFlyoutSeparator />
+
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Auto-Refresh Interval" FontWeight="SemiBold" />

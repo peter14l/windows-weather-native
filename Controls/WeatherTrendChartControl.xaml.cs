@@ -100,7 +100,7 @@ namespace WindowsWeather.Controls
                     Y1 = gy,
                     X2 = width - padRight,
                     Y2 = gy,
-                    Stroke = (Brush)Application.Current.Resources["DividerStrokeColorDefaultBrush"],
+                    Stroke = GetResourceBrush("DividerStrokeColorDefaultBrush", ColorHelper.FromArgb(40, 128, 128, 128)),
                     StrokeDashArray = new DoubleCollection { 2, 2 }
                 };
                 ChartCanvas.Children.Add(gLine);
@@ -109,7 +109,7 @@ namespace WindowsWeather.Controls
                 {
                     Text = $"{Math.Round(val)}°",
                     FontSize = 10,
-                    Foreground = (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"]
+                    Foreground = GetResourceBrush("TextFillColorTertiaryBrush", ColorHelper.FromArgb(180, 160, 160, 160))
                 };
                 Canvas.SetLeft(gText, 4);
                 Canvas.SetTop(gText, gy - 7);
@@ -140,7 +140,7 @@ namespace WindowsWeather.Controls
                 {
                     Text = _cachedPoints[i].Label,
                     FontSize = 11,
-                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                    Foreground = GetResourceBrush("TextFillColorSecondaryBrush", ColorHelper.FromArgb(200, 200, 200, 200))
                 };
                 Canvas.SetLeft(lbl, px - 10);
                 Canvas.SetTop(lbl, height - padBottom + 6);
@@ -364,6 +364,15 @@ namespace WindowsWeather.Controls
                 new() { Label = "Nov", MaxTemp = 17, MinTemp = 8, HistoricalAvgMax = 16, HistoricalAvgMin = 7 },
                 new() { Label = "Dec", MaxTemp = 13, MinTemp = 4, HistoricalAvgMax = 12, HistoricalAvgMin = 3 },
             };
+        }
+
+        private static Brush GetResourceBrush(string key, Windows.UI.Color fallback)
+        {
+            if (Application.Current.Resources.TryGetValue(key, out object res) && res is Brush brush)
+            {
+                return brush;
+            }
+            return new SolidColorBrush(fallback);
         }
     }
 }

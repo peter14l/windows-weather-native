@@ -15,7 +15,7 @@ public class LocationItem
     public bool IsFavorite { get; set; }
     public bool IsCurrentLocation { get; set; }
     public double? CurrentTemp { get; set; }
-    public string WeatherIconGlyph { get; set; } = "\uE9BE"; // Default sun/cloud
+    public string WeatherIconGlyph { get; set; } = "\uE706"; // Default sun/cloud
     public string ConditionText { get; set; } = "Sunny";
 
     [JsonIgnore]
@@ -38,6 +38,12 @@ public class LocationItem
     [JsonIgnore]
     public string FormattedTemp => CurrentTemp.HasValue ? $"{Math.Round(CurrentTemp.Value)}°" : "--°";
 
+    [JsonIgnore]
+    public bool IsDefaultStartup =>
+        Services.SettingsService.Instance.Settings.DefaultLocation != null &&
+        Math.Abs(Services.SettingsService.Instance.Settings.DefaultLocation.Latitude - Latitude) < 0.01 &&
+        Math.Abs(Services.SettingsService.Instance.Settings.DefaultLocation.Longitude - Longitude) < 0.01;
+
     public override bool Equals(object? obj)
     {
         if (obj is LocationItem other)
@@ -52,4 +58,6 @@ public class LocationItem
     {
         return HashCode.Combine(Math.Round(Latitude, 3), Math.Round(Longitude, 3));
     }
+
+    public override string ToString() => DisplayName;
 }

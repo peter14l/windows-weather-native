@@ -73,6 +73,37 @@ public partial class MainViewModel : ObservableObject
         SelectedLocation = settings.DefaultLocation ?? (SavedLocations.Count > 0 ? SavedLocations[0] : WeatherService.GetPredefinedCities()[0]);
     }
 
+    [ObservableProperty]
+    private bool _isCurrentLocationFavorite;
+
+    [ObservableProperty]
+    private bool _isCurrentLocationDefault;
+
+    public string FavoriteIconGlyph => IsCurrentLocationFavorite ? "\uE735" : "\uE734";
+
+    public async Task InitializeStartupLocationAsync()
+    {
+        var settings = _settingsService.Settings;
+        if (settings.DefaultLocation != null)
+        {
+            SelectedLocation = settings.DefaultLocation;
+            UpdateFavoriteStatus();
+            await RefreshAsync();
+            return;
+        }
+
+        var favorite = settings.SavedLocations.Find(l => l.IsFavorite);
+        if (favorite != null && !settings.UseCurrentLocationOnStartup)
+        {
+            SelectedLocation = favorite;
+            UpdateFavoriteStatus();
+            await RefreshAsync();
+            return;
+        }
+
+        await InitializeWithCurrentLocationAsync();
+    }
+
     public async Task InitializeWithCurrentLocationAsync()
     {
         try
@@ -103,7 +134,70 @@ public partial class MainViewModel : ObservableObject
             System.Diagnostics.Debug.WriteLine($"[MainViewModel] Geolocation failed: {ex.Message}");
         }
 
+        UpdateFavoriteStatus();
         await RefreshAsync();
+    }
+
+    public void UpdateFavoriteStatus()
+    {
+        if (SelectedLocation == null)
+        {
+            IsCurrentLocationFavorite = false;
+            IsCurrentLocationDefault = false;
+            OnPropertyChanged(nameof(FavoriteIconGlyph));
+            return;
+        }
+
+        var settings = _settingsService.Settings;
+        var defaultLoc = settings.DefaultLocation;
+        IsCurrentLocationDefault = defaultLoc != null &&
+            Math.Abs(defaultLoc.Latitude - SelectedLocation.Latitude) < 0.01 &&
+            Math.Abs(defaultLoc.Longitude - SelectedLocation.Longitude) < 0.01;
+
+        IsCurrentLocationFavorite = IsCurrentLocationDefault || settings.SavedLocations.Exists(l =>
+            Math.Abs(l.Latitude - SelectedLocation.Latitude) < 0.01 &&
+            Math.Abs(l.Longitude - SelectedLocation.Longitude) < 0.01);
+
+        OnPropertyChanged(nameof(FavoriteIconGlyph));
+    }
+
+    public void RefreshFavoritesList()
+    {
+        var settings = _settingsService.Settings;
+        SavedLocations.Clear();
+        foreach (var loc in settings.SavedLocations)
+        {
+            SavedLocations.Add(loc);
+        }
+        UpdateFavoriteStatus();
+    }
+
+    [RelayCommand]
+    public async Task ToggleFavoriteCurrentLocationAsync()
+    {
+        if (SelectedLocation == null) return;
+        if (IsCurrentLocationFavorite)
+        {
+            if (!IsCurrentLocationDefault)
+            {
+                await _settingsService.SetDefaultLocationAsync(SelectedLocation);
+            }
+            else
+            {
+                await _settingsService.RemoveFavoriteLocationAsync(SelectedLocation);
+                _settingsService.Settings.DefaultLocation = null;
+                await _settingsService.SaveSettingsAsync();
+            }
+        }
+        else
+        {
+            await _settingsService.AddFavoriteLocationAsync(SelectedLocation);
+            if (_settingsService.Settings.DefaultLocation == null)
+            {
+                await _settingsService.SetDefaultLocationAsync(SelectedLocation);
+            }
+        }
+        RefreshFavoritesList();
     }
 
     [RelayCommand]
@@ -126,6 +220,7 @@ public partial class MainViewModel : ObservableObject
         }
         finally
         {
+            UpdateFavoriteStatus();
             IsLoading = false;
         }
     }
@@ -135,6 +230,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (location == null) return;
         SelectedLocation = location;
+        UpdateFavoriteStatus();
         await RefreshAsync();
     }
 
@@ -201,5 +297,6 @@ public partial class MainViewModel : ObservableObject
         IsDarkMode = !IsDarkMode;
         _settingsService.Settings.Theme = IsDarkMode ? AppThemePreference.Dark : AppThemePreference.Light;
         _settingsService.SaveSettings();
+        WindowsWeather.Helpers.ThemeHelper.ApplyTheme(_settingsService.Settings.Theme);
     }
 }

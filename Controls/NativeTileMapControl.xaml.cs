@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -11,6 +12,12 @@ using Windows.Foundation;
 
 namespace WindowsWeather.Controls
 {
+    public class RainViewerFrame
+    {
+        public long Time { get; set; }
+        public string Path { get; set; } = string.Empty;
+    }
+
     public sealed partial class NativeTileMapControl : UserControl
     {
         private const int TileSize = 256;
@@ -22,6 +29,8 @@ namespace WindowsWeather.Controls
         private bool _isPlaying = false;
 
         private string _activeLayer = "Radar"; // Radar, Temp, Wind, Cloud
+        private List<RainViewerFrame> _radarFrames = new();
+        private string _host = "https://tilecache.rainviewer.com";
 
         public NativeTileMapControl()
         {
@@ -30,6 +39,7 @@ namespace WindowsWeather.Controls
             _animationTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) };
             _animationTimer.Tick += (s, e) =>
             {
+                if (RadarTimeSlider == null) return;
                 if (RadarTimeSlider.Value >= RadarTimeSlider.Maximum)
                 {
                     RadarTimeSlider.Value = 0;
@@ -40,7 +50,69 @@ namespace WindowsWeather.Controls
                 }
             };
 
-            this.Loaded += (s, e) => RequestRenderTiles();
+            this.Loaded += async (s, e) =>
+            {
+                await LoadRainViewerMetadataAsync();
+                RequestRenderTiles();
+            };
+        }
+
+        private async Task LoadRainViewerMetadataAsync()
+        {
+            try
+            {
+                string json = await _httpClient.GetStringAsync("https://api.rainviewer.com/public/weather-maps.json");
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+                if (root.TryGetProperty("host", out var hostProp))
+                {
+                    _host = hostProp.GetString() ?? "https://tilecache.rainviewer.com";
+                }
+                var list = new List<RainViewerFrame>();
+                if (root.TryGetProperty("radar", out var radarProp) && radarProp.TryGetProperty("past", out var pastProp))
+                {
+                    foreach (var item in pastProp.EnumerateArray())
+                    {
+                        long time = item.GetProperty("time").GetInt64();
+                        string path = item.GetProperty("path").GetString() ?? string.Empty;
+                        if (!string.IsNullOrEmpty(path))
+                        {
+                            list.Add(new RainViewerFrame { Time = time, Path = path });
+                        }
+                    }
+                }
+                if (root.TryGetProperty("radar", out var rProp) && rProp.TryGetProperty("nowcast", out var nowcastProp))
+                {
+                    foreach (var item in nowcastProp.EnumerateArray())
+                    {
+                        long time = item.GetProperty("time").GetInt64();
+                        string path = item.GetProperty("path").GetString() ?? string.Empty;
+                        if (!string.IsNullOrEmpty(path))
+                        {
+                            list.Add(new RainViewerFrame { Time = time, Path = path });
+                        }
+                    }
+                }
+
+                if (list.Count > 0)
+                {
+                    _radarFrames = list;
+                    DispatcherQueue.TryEnqueue(() =>
+                    {
+                        if (RadarTimeSlider != null)
+                        {
+                            RadarTimeSlider.Minimum = 0;
+                            RadarTimeSlider.Maximum = _radarFrames.Count - 1;
+                            RadarTimeSlider.Value = _radarFrames.Count - 1;
+                        }
+                        RequestRenderTiles();
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[RainViewer] Metadata load exception: {ex.Message}");
+            }
         }
 
         public static readonly DependencyProperty LatitudeProperty =
@@ -129,7 +201,6 @@ namespace WindowsWeather.Controls
         private void OnZoomOutClicked(object sender, RoutedEventArgs e) => ZoomLevel = Math.Max(ZoomLevel - 1, 3);
         private void OnCenterLocationClicked(object sender, RoutedEventArgs e)
         {
-            // Reset to target lat/lon
             RequestRenderTiles();
         }
 
@@ -141,11 +212,21 @@ namespace WindowsWeather.Controls
         private void SetLayer(string layer)
         {
             _activeLayer = layer;
-            BtnLayerRadar.Style = (Style)Application.Current.Resources[layer == "Radar" ? "AccentButtonStyle" : "DefaultButtonStyle"];
-            BtnLayerTemp.Style = (Style)Application.Current.Resources[layer == "Temp" ? "AccentButtonStyle" : "DefaultButtonStyle"];
-            BtnLayerWind.Style = (Style)Application.Current.Resources[layer == "Wind" ? "AccentButtonStyle" : "DefaultButtonStyle"];
-            BtnLayerCloud.Style = (Style)Application.Current.Resources[layer == "Cloud" ? "AccentButtonStyle" : "DefaultButtonStyle"];
+            ApplyButtonStyle(BtnLayerRadar, layer == "Radar");
+            ApplyButtonStyle(BtnLayerTemp, layer == "Temp");
+            ApplyButtonStyle(BtnLayerWind, layer == "Wind");
+            ApplyButtonStyle(BtnLayerCloud, layer == "Cloud");
             RequestRenderTiles();
+        }
+
+        private static void ApplyButtonStyle(Button? btn, bool isAccent)
+        {
+            if (btn == null) return;
+            string key = isAccent ? "AccentButtonStyle" : "DefaultButtonStyle";
+            if (Application.Current.Resources.TryGetValue(key, out object res) && res is Style style)
+            {
+                btn.Style = style;
+            }
         }
 
         private void OnPlayPauseClicked(object sender, RoutedEventArgs e)
@@ -153,27 +234,41 @@ namespace WindowsWeather.Controls
             _isPlaying = !_isPlaying;
             if (_isPlaying)
             {
-                IconPlayPause.Glyph = "\uE769"; // Pause
+                if (IconPlayPause != null) IconPlayPause.Glyph = "\uE769"; // Pause
                 _animationTimer?.Start();
             }
             else
             {
-                IconPlayPause.Glyph = "\uE768"; // Play
+                if (IconPlayPause != null) IconPlayPause.Glyph = "\uE768"; // Play
                 _animationTimer?.Stop();
             }
         }
 
         private void OnRadarSliderValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
         {
-            int frame = (int)RadarTimeSlider.Value;
-            int minsAgo = (12 - frame) * 10;
-            if (minsAgo == 0)
+            if (RadarTimeSlider == null || FrameTimeText == null) return;
+            int idx = (int)RadarTimeSlider.Value;
+            if (_radarFrames != null && idx >= 0 && idx < _radarFrames.Count)
             {
-                FrameTimeText.Text = "Live (Now)";
+                var frame = _radarFrames[idx];
+                var localTime = DateTimeOffset.FromUnixTimeSeconds(frame.Time).ToLocalTime();
+                var diff = DateTimeOffset.Now - localTime;
+                if (Math.Abs(diff.TotalMinutes) < 6)
+                {
+                    FrameTimeText.Text = "Live (Now)";
+                }
+                else if (diff.TotalMinutes > 0)
+                {
+                    FrameTimeText.Text = $"-{Math.Round(diff.TotalMinutes)}m ({localTime:h:mm tt})";
+                }
+                else
+                {
+                    FrameTimeText.Text = $"+{Math.Round(-diff.TotalMinutes)}m ({localTime:h:mm tt})";
+                }
             }
             else
             {
-                FrameTimeText.Text = $"-{minsAgo} min";
+                FrameTimeText.Text = "Live (Now)";
             }
             RequestRenderTiles();
         }
@@ -210,7 +305,7 @@ namespace WindowsWeather.Controls
                     double screenX = tx * TileSize + startScreenX;
                     double screenY = ty * TileSize + startScreenY;
 
-                    // 1. Base Map Tile (OpenStreetMap)
+                    // 1. Base Map Tile (OpenStreetMap Standard)
                     string osmUrl = $"https://tile.openstreetmap.org/{ZoomLevel}/{wrappedTx}/{ty}.png";
                     Image baseTile = new Image
                     {
@@ -222,17 +317,17 @@ namespace WindowsWeather.Controls
                     Canvas.SetTop(baseTile, screenY);
                     MapCanvas.Children.Add(baseTile);
 
-                    // 2. Weather Overlay Layer (RainViewer radar or OpenWeather style layer)
-                    // RainViewer API radar tile sample overlay
-                    if (_activeLayer == "Radar")
+                    // 2. Weather Overlay Layer (RainViewer Live Radar with real verified path IDs)
+                    if (_activeLayer == "Radar" && ZoomLevel >= 3 && ZoomLevel <= 12 && _radarFrames.Count > 0)
                     {
-                        // RainViewer public radar tile format
-                        string radarUrl = $"https://tilecache.rainviewer.com/v2/radar/nowcast_5/256/{ZoomLevel}/{wrappedTx}/{ty}/2/1_1.png";
+                        int idx = Math.Clamp((int)(RadarTimeSlider?.Value ?? (_radarFrames.Count - 1)), 0, _radarFrames.Count - 1);
+                        string framePath = _radarFrames[idx].Path;
+                        string radarUrl = $"{_host}{framePath}/256/{ZoomLevel}/{wrappedTx}/{ty}/2/1_1.png";
                         Image radarTile = new Image
                         {
                             Width = TileSize,
                             Height = TileSize,
-                            Opacity = 0.75,
+                            Opacity = 0.70,
                             Source = new BitmapImage(new Uri(radarUrl))
                         };
                         Canvas.SetLeft(radarTile, screenX);

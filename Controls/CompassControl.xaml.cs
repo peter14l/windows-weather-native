@@ -1,4 +1,5 @@
 using System;
+using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -102,13 +103,18 @@ namespace WindowsWeather.Controls
                 double x2 = center + rInner * Math.Sin(angleRad);
                 double y2 = center - rInner * Math.Cos(angleRad);
 
+                string brushKey = isMajor ? "TextFillColorSecondaryBrush" : "DividerStrokeColorDefaultBrush";
+                Brush strokeBrush = (Application.Current.Resources.TryGetValue(brushKey, out object res) && res is Brush b)
+                    ? b
+                    : new SolidColorBrush(isMajor ? ColorHelper.FromArgb(200, 180, 180, 180) : ColorHelper.FromArgb(60, 128, 128, 128));
+
                 Line line = new Line
                 {
                     X1 = x1,
                     Y1 = y1,
                     X2 = x2,
                     Y2 = y2,
-                    Stroke = (Brush)Application.Current.Resources[isMajor ? "TextFillColorSecondaryBrush" : "DividerStrokeColorDefaultBrush"],
+                    Stroke = strokeBrush,
                     StrokeThickness = isMajor ? 2 : 1
                 };
                 TicksCanvas.Children.Add(line);

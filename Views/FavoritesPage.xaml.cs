@@ -14,6 +14,12 @@ public sealed partial class FavoritesPage : Page
         this.InitializeComponent();
     }
 
+    protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        ViewModel.LoadFavorites();
+    }
+
     private async void OnSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
         if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
@@ -54,6 +60,8 @@ public sealed partial class FavoritesPage : Page
         if (sender is FrameworkElement fe && fe.DataContext is LocationItem loc)
         {
             ViewModel.SetDefaultLocation(loc);
+            ViewModel.LoadFavorites();
+            MainViewModel.Current?.RefreshFavoritesList();
         }
     }
 
@@ -62,6 +70,8 @@ public sealed partial class FavoritesPage : Page
         if (sender is FrameworkElement fe && fe.DataContext is LocationItem loc)
         {
             ViewModel.RemoveFavorite(loc);
+            ViewModel.LoadFavorites();
+            MainViewModel.Current?.RefreshFavoritesList();
         }
     }
 }

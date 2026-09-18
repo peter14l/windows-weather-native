@@ -103,8 +103,12 @@ namespace WindowsWeather.Controls
 
         public void UpdateBars()
         {
-            Brush inactive = (Brush)Application.Current.Resources["DividerStrokeColorDefaultBrush"];
-            Brush active = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
+            Brush inactive = (Application.Current.Resources.TryGetValue("DividerStrokeColorDefaultBrush", out object inactRes) && inactRes is Brush ib)
+                ? ib
+                : new SolidColorBrush(ColorHelper.FromArgb(60, 128, 128, 128));
+            Brush active = (Application.Current.Resources.TryGetValue("AccentFillColorDefaultBrush", out object actRes) && actRes is Brush ab)
+                ? ab
+                : new SolidColorBrush(ColorHelper.FromArgb(255, 0, 120, 215));
 
             int activeCount = 0;
 

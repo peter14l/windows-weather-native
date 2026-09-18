@@ -93,7 +93,10 @@ namespace WindowsWeather.Controls
 
         public void Redraw()
         {
-            if (ArcCanvas == null || ArcCanvas.ActualWidth <= 0 || ArcCanvas.ActualHeight <= 0) return;
+            if (ArcCanvas == null || ArcCanvas.ActualWidth <= 0 || ArcCanvas.ActualHeight <= 0 ||
+                HorizonLine == null || DayArcFigure == null || DayArcSegment == null ||
+                NightArcFigure == null || NightArcSegment == null || CelestialOrb == null ||
+                OrbBody == null || OrbIcon == null) return;
 
             double width = ArcCanvas.ActualWidth;
             double height = ArcCanvas.ActualHeight;

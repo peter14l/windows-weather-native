@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using WindowsWeather.Models;
 using WindowsWeather.ViewModels;
 
 namespace WindowsWeather.Views;
@@ -17,6 +18,10 @@ public sealed partial class HistoricalPage : Page
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        if (e.Parameter is LocationItem loc)
+        {
+            ViewModel.Location = loc;
+        }
         await ViewModel.InitializeAsync();
     }
 

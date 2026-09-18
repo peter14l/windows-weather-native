@@ -107,7 +107,7 @@ namespace WindowsWeather.Controls
 
         public void Redraw()
         {
-            if (GaugeCanvas == null) return;
+            if (GaugeCanvas == null || TrackPath == null || ProgressPath == null || NeedleIndicator == null) return;
 
             double cx = 90;
             double cy = 90;

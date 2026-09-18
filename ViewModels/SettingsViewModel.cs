@@ -89,6 +89,8 @@ public partial class SettingsViewModel : ObservableObject
         s.DefaultLocation = SelectedDefaultLocation;
 
         _settingsService.SaveSettings();
+        MainViewModel.Current?.RefreshFavoritesList();
+        WindowsWeather.Helpers.ThemeHelper.ApplyTheme(s.Theme);
         CacheStatusMessage = "Settings saved successfully.";
     }
 

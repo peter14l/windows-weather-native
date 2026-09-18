@@ -67,9 +67,7 @@ namespace WindowsWeather.Controls
                     CornerRadius = new CornerRadius(14),
                     Padding = new Thickness(12, 4, 12, 4),
                     Margin = new Thickness(0, 0, 4, 0),
-                    Style = (cat == _selectedCategory) 
-                        ? (Style)Application.Current.Resources["AccentButtonStyle"] 
-                        : (Style)Application.Current.Resources["DefaultButtonStyle"]
+                    Style = GetStyle(cat == _selectedCategory ? "AccentButtonStyle" : "DefaultButtonStyle")
                 };
 
                 btn.Click += (s, e) =>
@@ -103,9 +101,7 @@ namespace WindowsWeather.Controls
                     Content = days[i],
                     CornerRadius = new CornerRadius(8),
                     Padding = new Thickness(14, 6, 14, 6),
-                    Style = (index == _selectedDayIndex)
-                        ? (Style)Application.Current.Resources["AccentButtonStyle"]
-                        : (Style)Application.Current.Resources["DefaultButtonStyle"]
+                    Style = GetStyle(index == _selectedDayIndex ? "AccentButtonStyle" : "DefaultButtonStyle")
                 };
 
                 btn.Click += (s, e) =>
@@ -121,16 +117,16 @@ namespace WindowsWeather.Controls
 
         private void OnChartToggleClicked(object sender, RoutedEventArgs e)
         {
-            BtnChartView.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
-            BtnListView.Style = (Style)Application.Current.Resources["DefaultButtonStyle"];
+            BtnChartView.Style = GetStyle("AccentButtonStyle");
+            BtnListView.Style = GetStyle("DefaultButtonStyle");
             ChartScrollViewer.Visibility = Visibility.Visible;
             ForecastListView.Visibility = Visibility.Collapsed;
         }
 
         private void OnListToggleClicked(object sender, RoutedEventArgs e)
         {
-            BtnChartView.Style = (Style)Application.Current.Resources["DefaultButtonStyle"];
-            BtnListView.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
+            BtnChartView.Style = GetStyle("DefaultButtonStyle");
+            BtnListView.Style = GetStyle("AccentButtonStyle");
             ChartScrollViewer.Visibility = Visibility.Collapsed;
             ForecastListView.Visibility = Visibility.Visible;
         }
@@ -267,7 +263,7 @@ namespace WindowsWeather.Controls
                 {
                     Text = item.TimeText,
                     FontSize = 11,
-                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                    Foreground = GetResourceBrush("TextFillColorSecondaryBrush", ColorHelper.FromArgb(200, 200, 200, 200)),
                     HorizontalAlignment = HorizontalAlignment.Center
                 };
                 Canvas.SetLeft(timeTb, cx - 20);
@@ -278,7 +274,7 @@ namespace WindowsWeather.Controls
                 {
                     Glyph = Converters.WeatherIconConverter.GetGlyph(item.WeatherCode, item.IsDay),
                     FontSize = 18,
-                    Foreground = (Brush)Application.Current.Resources["AccentTextFillColorPrimaryBrush"]
+                    Foreground = GetResourceBrush("AccentTextFillColorPrimaryBrush", ColorHelper.FromArgb(255, 0, 120, 215))
                 };
                 Canvas.SetLeft(icon, cx - 9);
                 Canvas.SetTop(icon, iconY);
@@ -311,7 +307,7 @@ namespace WindowsWeather.Controls
                     {
                         Glyph = "\uE74B",
                         FontSize = 14,
-                        Foreground = (Brush)Application.Current.Resources["AccentTextFillColorPrimaryBrush"],
+                        Foreground = GetResourceBrush("AccentTextFillColorPrimaryBrush", ColorHelper.FromArgb(255, 0, 120, 215)),
                         RenderTransform = new RotateTransform { Angle = item.WindDirection, CenterX = 7, CenterY = 7 }
                     };
                     Canvas.SetLeft(arrow, cx - 7);
@@ -325,7 +321,7 @@ namespace WindowsWeather.Controls
                     {
                         Text = bottomText,
                         FontSize = 11,
-                        Foreground = (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"]
+                        Foreground = GetResourceBrush("TextFillColorTertiaryBrush", ColorHelper.FromArgb(160, 160, 160, 160))
                     };
                     Canvas.SetLeft(btmTb, cx - 14);
                     Canvas.SetTop(btmTb, bottomLabelY);
@@ -396,6 +392,24 @@ namespace WindowsWeather.Controls
                 });
             }
             return list;
+        }
+
+        private static Style? GetStyle(string key)
+        {
+            if (Application.Current.Resources.TryGetValue(key, out object res) && res is Style style)
+            {
+                return style;
+            }
+            return null;
+        }
+
+        private static Brush GetResourceBrush(string key, Windows.UI.Color fallback)
+        {
+            if (Application.Current.Resources.TryGetValue(key, out object res) && res is Brush brush)
+            {
+                return brush;
+            }
+            return new SolidColorBrush(fallback);
         }
     }
 }

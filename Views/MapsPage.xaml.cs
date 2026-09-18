@@ -1,5 +1,6 @@
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
+using WindowsWeather.Models;
 using WindowsWeather.ViewModels;
 
 namespace WindowsWeather.Views;
@@ -13,11 +14,18 @@ public sealed partial class MapsPage : Page
         this.InitializeComponent();
     }
 
-    private void OnLayerButtonClick(object sender, RoutedEventArgs e)
+    protected override void OnNavigatedTo(NavigationEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is string tag)
+        base.OnNavigatedTo(e);
+        if (e.Parameter is LocationItem loc)
         {
-            ViewModel.SelectLayer(tag);
+            ViewModel.CurrentLocation = loc;
+            if (MapControl != null)
+            {
+                MapControl.Latitude = loc.Latitude;
+                MapControl.Longitude = loc.Longitude;
+                MapControl.RequestRenderTiles();
+            }
         }
     }
 }

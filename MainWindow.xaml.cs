@@ -26,6 +26,9 @@ public sealed partial class MainWindow : Window
         }
         catch { }
 
+        WindowsWeather.Helpers.ThemeHelper.RootElement = RootGrid;
+        WindowsWeather.Helpers.ThemeHelper.ApplyTheme(WindowsWeather.Services.SettingsService.Instance.Settings.Theme);
+
         // Initial default navigation to ForecastPage
         ContentFrame.Navigate(typeof(ForecastPage), null, new DrillInNavigationTransitionInfo());
         if (NavView.MenuItems.Count > 0)
@@ -33,7 +36,7 @@ public sealed partial class MainWindow : Window
             NavView.SelectedItem = NavView.MenuItems[0];
         }
 
-        _ = ViewModel.InitializeWithCurrentLocationAsync();
+        _ = ViewModel.InitializeStartupLocationAsync();
     }
 
     private void OnRootGridLoaded(object sender, RoutedEventArgs e)
@@ -42,6 +45,8 @@ public sealed partial class MainWindow : Window
         {
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
+            WindowsWeather.Helpers.ThemeHelper.RootElement = RootGrid;
+            WindowsWeather.Helpers.ThemeHelper.ApplyTheme(WindowsWeather.Services.SettingsService.Instance.Settings.Theme);
         }
         catch { }
     }
@@ -50,7 +55,10 @@ public sealed partial class MainWindow : Window
     {
         if (args.IsSettingsInvoked)
         {
-            ContentFrame.Navigate(typeof(SettingsPage), null, new DrillInNavigationTransitionInfo());
+            if (ContentFrame.CurrentSourcePageType != typeof(SettingsPage))
+            {
+                ContentFrame.Navigate(typeof(SettingsPage), null, new DrillInNavigationTransitionInfo());
+            }
             return;
         }
 
@@ -60,23 +68,9 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void OnNavViewSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
-    {
-        if (args.IsSettingsSelected)
-        {
-            ContentFrame.Navigate(typeof(SettingsPage), null, new DrillInNavigationTransitionInfo());
-            return;
-        }
-
-        if (args.SelectedItem is NavigationViewItem item && item.Tag is string tag)
-        {
-            NavigateToTag(tag);
-        }
-    }
-
     private void NavigateToTag(string tag)
     {
-        Type? pageType = tag switch
+        Type pageType = tag switch
         {
             "Forecast" => typeof(ForecastPage),
             "Maps" => typeof(MapsPage),
@@ -86,7 +80,7 @@ public sealed partial class MainWindow : Window
             _ => typeof(ForecastPage)
         };
 
-        if (pageType != null)
+        if (ContentFrame.CurrentSourcePageType != pageType)
         {
             ContentFrame.Navigate(pageType, ViewModel.SelectedLocation, new DrillInNavigationTransitionInfo());
         }

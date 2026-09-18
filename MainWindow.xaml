@@ -10,7 +10,7 @@
     Title="Weather"
     mc:Ignorable="d">
 
-    <Grid RowDefinitions="Auto,*" Loaded="OnRootGridLoaded">
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,*" Loaded="OnRootGridLoaded">
 
         <!-- Custom Draggable TitleBar (WinUI 3 Header) -->
         <Grid x:Name="AppTitleBar" Grid.Row="0" Height="48" ColumnDefinitions="Auto,*,Auto,Auto" Padding="12,0,140,0" Background="Transparent">
@@ -48,17 +48,35 @@
             <!-- Middle Right: Search AutoSuggestBox -->
             <AutoSuggestBox
                 Grid.Column="2"
-                Width="240"
+                Width="260"
                 PlaceholderText="Search city or location..."
                 QueryIcon="Find"
+                TextMemberPath="DisplayName"
                 ItemsSource="{x:Bind ViewModel.SearchSuggestions, Mode=OneWay}"
                 TextChanged="OnSearchTextChanged"
                 SuggestionChosen="OnSuggestionChosen"
                 VerticalAlignment="Center"
-                Margin="0,0,12,0" />
+                Margin="0,0,12,0">
+                <AutoSuggestBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:LocationItem">
+                        <Grid ColumnDefinitions="Auto,*" Padding="4,4">
+                            <FontIcon Glyph="&#xE707;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="{x:Bind DisplayName}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </AutoSuggestBox.ItemTemplate>
+            </AutoSuggestBox>
 
             <!-- Right: Action Buttons (Refresh, Favorite Pin, Unit Toggle, Theme Toggle) -->
             <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <!-- Favorite / Startup Pin Button -->
+                <Button Style="{ThemeResource SubtleButtonStyle}" Command="{x:Bind ViewModel.ToggleFavoriteCurrentLocationCommand}" ToolTipService.ToolTip="Favorite &amp; Set as Startup Location">
+                    <FontIcon Glyph="{x:Bind ViewModel.FavoriteIconGlyph, Mode=OneWay}" FontSize="13" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                </Button>
+
                 <!-- Refresh Button -->
                 <Button Style="{ThemeResource SubtleButtonStyle}" Command="{x:Bind ViewModel.RefreshCommand}" ToolTipService.ToolTip="Refresh Forecast">
                     <FontIcon Glyph="&#xE72C;" FontSize="13" />
@@ -76,15 +94,22 @@
             </StackPanel>
         </Grid>
 
-        <!-- NavigationView & Frame for Page Navigation -->
+        <!-- NavigationView & Frame for Page Navigation (Expanded by default, pushes content to the right, minimizable via collapse button) -->
         <NavigationView
             x:Name="NavView"
             Grid.Row="1"
-            PaneDisplayMode="LeftCompact"
+            PaneDisplayMode="Left"
+            IsPaneOpen="True"
+            OpenPaneLength="220"
+            CompactPaneLength="48"
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="True"
-            ItemInvoked="OnNavViewItemInvoked"
-            SelectionChanged="OnNavViewSelectionChanged">
+            ItemInvoked="OnNavViewItemInvoked">
+
+            <NavigationView.Resources>
+                <Thickness x:Key="NavigationViewContentMargin">0,0,0,0</Thickness>
+                <Thickness x:Key="NavigationViewMinimalContentMargin">0,0,0,0</Thickness>
+            </NavigationView.Resources>
 
             <NavigationView.MenuItems>
                 <NavigationViewItem Tag="Forecast" Content="Forecast">
@@ -99,7 +124,7 @@
                 </NavigationViewItem>
                 <NavigationViewItem Tag="Historical" Content="Historical Trends">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE9D2;" />
+                        <FontIcon Glyph="&#xE81C;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Tag="Calendar" Content="Monthly Calendar">

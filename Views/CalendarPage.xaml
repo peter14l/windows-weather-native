@@ -13,9 +13,9 @@
     </Page.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="16" Padding="24,16,24,32" MaxWidth="1300" HorizontalAlignment="Stretch">
+        <StackPanel Spacing="16" Padding="24,16,24,32" HorizontalAlignment="Stretch">
 
-            <!-- Month Selector Header with Previous / Next Buttons (Screenshot 8) -->
+            <!-- Month Selector Header with Navigation & Quick Jump Pills -->
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                     <TextBlock Text="{x:Bind ViewModel.FormattedMonthYear, Mode=OneWay}" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="SemiBold" />
@@ -51,7 +51,7 @@
             </Grid>
 
             <!-- Main Layout: 7-day Column Grid + Selected Day Details Popout -->
-            <Grid ColumnDefinitions="*,320" ColumnSpacing="16">
+            <Grid ColumnDefinitions="*,340" ColumnSpacing="16">
 
                 <!-- Left: 6x7 Calendar Grid Container -->
                 <Border
@@ -61,7 +61,7 @@
                     BorderThickness="1"
                     CornerRadius="16"
                     Padding="16">
-                    <StackPanel Spacing="8">
+                    <StackPanel Spacing="10">
                         <!-- Days of Week Header (Sun - Sat) -->
                         <Grid ColumnDefinitions="*,*,*,*,*,*,*">
                             <TextBlock Grid.Column="0" Text="SUN" FontWeight="SemiBold" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
@@ -73,7 +73,7 @@
                             <TextBlock Grid.Column="6" Text="SAT" FontWeight="SemiBold" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
                         </Grid>
 
-                        <MenuFlyoutSeparator Margin="0,4,0,8" />
+                        <MenuFlyoutSeparator Margin="0,2,0,6" />
 
                         <!-- 42-day Calendar Matrix (6 rows x 7 cols) -->
                         <GridView
@@ -84,7 +84,7 @@
                             HorizontalAlignment="Stretch">
                             <GridView.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="7" ItemWidth="110" ItemHeight="92" />
+                                    <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="7" ItemWidth="118" ItemHeight="96" />
                                 </ItemsPanelTemplate>
                             </GridView.ItemsPanel>
                             <GridView.ItemTemplate>
@@ -96,6 +96,7 @@
                                         CornerRadius="10"
                                         Padding="8,6"
                                         Margin="3"
+                                        Opacity="{x:Bind Opacity}"
                                         HorizontalAlignment="Stretch"
                                         VerticalAlignment="Stretch">
                                         <Grid RowDefinitions="Auto,*,Auto">
@@ -109,7 +110,7 @@
                                             <FontIcon
                                                 Grid.Row="1"
                                                 Glyph="{x:Bind WeatherGlyph}"
-                                                FontSize="20"
+                                                FontSize="22"
                                                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center" />
@@ -141,27 +142,40 @@
                         <TextBlock Text="Day details" Style="{ThemeResource BodyStrongTextBlockStyle}" FontSize="16" />
 
                         <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="12" Padding="16">
-                            <StackPanel Spacing="12" HorizontalAlignment="Center">
-                                <TextBlock Text="{x:Bind ViewModel.SelectedDay.FormattedFullDate, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                                <FontIcon Glyph="{x:Bind ViewModel.SelectedDay.WeatherGlyph, Mode=OneWay}" FontSize="40" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Center" />
+                            <StackPanel Spacing="10" HorizontalAlignment="Center">
+                                <TextBlock Text="{x:Bind ViewModel.SelectedDay.FormattedFullDate, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                                <FontIcon Glyph="{x:Bind ViewModel.SelectedDay.WeatherGlyph, Mode=OneWay}" FontSize="42" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Center" Margin="0,4" />
                                 <TextBlock Text="{x:Bind ViewModel.SelectedDay.WeatherDescription, Mode=OneWay}" FontSize="15" HorizontalAlignment="Center" />
-                                <TextBlock Text="{x:Bind ViewModel.SelectedDay.FormattedHighLow, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedDay.FormattedHighLow, Mode=OneWay}" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />
                             </StackPanel>
                         </Border>
 
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="HISTORICAL SUMMARY" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="EXPECTED CONDITIONS" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                            
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBlock Text="Precipitation chance" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SelectedDay.FormattedRainProb, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" />
                             </Grid>
+                            
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Typical high for date" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <TextBlock Grid.Column="1" Text="24°C" FontSize="12" FontWeight="SemiBold" />
+                                <TextBlock Text="Wind speed" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SelectedDay.FormattedWindSpeed, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" />
                             </Grid>
+                            
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Typical low for date" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <TextBlock Grid.Column="1" Text="15°C" FontSize="12" FontWeight="SemiBold" />
+                                <TextBlock Text="Humidity" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SelectedDay.FormattedHumidity, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="UV Index" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SelectedDay.FormattedUv, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Typical range for date" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SelectedDay.FormattedTypicalRange, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" />
                             </Grid>
                         </StackPanel>
                     </StackPanel>

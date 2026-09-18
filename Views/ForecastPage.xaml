@@ -35,9 +35,9 @@
     </Page.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="16" Padding="20,12,20,32" MaxWidth="1300" HorizontalAlignment="Stretch">
+        <StackPanel Spacing="16" Padding="16,12,16,24" HorizontalAlignment="Stretch">
 
-            <!-- 1. HERO CURRENT WEATHER CARD (Matches Screenshot 5 & 6) -->
+            <!-- 1. HERO CURRENT WEATHER CARD -->
             <Border
                 Background="{ThemeResource LayerFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -52,6 +52,14 @@
                             <FontIcon Glyph="&#xE707;" FontSize="18" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.Weather.Location.DisplayName, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="SemiBold" />
                             <TextBlock Text="{x:Bind ViewModel.Weather.Location.FormattedCoordinates, Mode=OneWay}" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorTertiaryBrush}" FontSize="12" Margin="4,0,0,0" />
+
+                            <!-- Favorite / Startup Location Toggle Button -->
+                            <Button Style="{ThemeResource SubtleButtonStyle}" Command="{x:Bind ViewModel.ToggleFavoriteCommand}" ToolTipService.ToolTip="{x:Bind ViewModel.FavoriteToolTip, Mode=OneWay}" Margin="6,0,0,0" Padding="8,4" CornerRadius="12">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="{x:Bind ViewModel.FavoriteIconGlyph, Mode=OneWay}" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.FavoriteStatusText, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind ViewModel.Weather.DataSource, Mode=OneWay}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" FontSize="11" VerticalAlignment="Center" />
@@ -61,8 +69,8 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- Main Hero Content: Temp, Icon, Radar preview, Quick metrics -->
-                    <Grid Grid.Row="1" Margin="0,16,0,16" ColumnDefinitions="Auto,*,Auto">
+                    <!-- Main Hero Content: Temp, Icon, and Right Status Summary -->
+                    <Grid Grid.Row="1" Margin="0,16,0,16" ColumnDefinitions="Auto,*">
                         <!-- Left Big Temp and Condition -->
                         <StackPanel Grid.Column="0" Spacing="4">
                             <Grid ColumnDefinitions="Auto,Auto">
@@ -89,36 +97,17 @@
                                 FontSize="13" />
                         </StackPanel>
 
-                        <!-- Middle Spacer / Status Summary -->
-                        <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
-                            <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="12" Padding="12,6">
+                        <!-- Right: Status Summary and Feels-Like Factor -->
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="8">
+                            <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="12" Padding="14,6">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <FontIcon Glyph="&#xE787;" FontSize="13" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                     <TextBlock Text="Updated today at" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <TextBlock Text="{x:Bind ViewModel.Weather.FormattedLastUpdated, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" />
                                 </StackPanel>
                             </Border>
-                            <TextBlock Text="{x:Bind ViewModel.FeelsLikeDominantFactor, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
+                            <TextBlock Text="{x:Bind ViewModel.FeelsLikeDominantFactor, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" />
                         </StackPanel>
-
-                        <!-- Right Mini Radar / Condition Preview Widget -->
-                        <Border
-                            Grid.Column="2"
-                            Width="160"
-                            Height="90"
-                            CornerRadius="10"
-                            Background="{ThemeResource SubtleFillColorTertiaryBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1"
-                            Padding="8">
-                            <Grid>
-                                <!-- Simulated animated radar pulse radar ring -->
-                                <Ellipse Width="70" Height="70" Stroke="{ThemeResource AccentFillColorDefaultBrush}" StrokeThickness="1" Opacity="0.4" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                <Ellipse Width="40" Height="40" Stroke="{ThemeResource AccentFillColorDefaultBrush}" StrokeThickness="1.5" Opacity="0.6" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                <FontIcon Glyph="&#xE707;" FontSize="18" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                <TextBlock Text="Live Radar Active" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
-                            </Grid>
-                        </Border>
                     </Grid>
 
                     <!-- Bottom Metrics Quick Summary Strip -->
@@ -153,7 +142,7 @@
                 </Grid>
             </Border>
 
-            <!-- 2. HOURLY FORECAST WITH CATEGORY FILTER PILLS & 7-DAY STRIP (Matches Screenshot 5 & 6) -->
+            <!-- 2. HOURLY FORECAST WITH CATEGORY FILTER PILLS & 7-DAY STRIP -->
             <Border
                 Background="{ThemeResource LayerFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -166,7 +155,7 @@
                         <TextBlock Text="Hourly forecast" Style="{ThemeResource BodyStrongTextBlockStyle}" FontSize="15" VerticalAlignment="Center" Margin="0,0,16,0" />
                         <!-- Category Filter Pills Strip -->
                         <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
+                            <StackPanel x:Name="CategoryPillsPanel" Orientation="Horizontal" Spacing="6">
                                 <Button Content="Overview" Click="OnCategoryClick" Tag="Overview" Style="{ThemeResource AccentButtonStyle}" CornerRadius="12" Padding="12,4" FontSize="12" />
                                 <Button Content="Precipitation" Click="OnCategoryClick" Tag="Precip" Style="{ThemeResource SubtleButtonStyle}" CornerRadius="12" Padding="12,4" FontSize="12" />
                                 <Button Content="Wind" Click="OnCategoryClick" Tag="Wind" Style="{ThemeResource SubtleButtonStyle}" CornerRadius="12" Padding="12,4" FontSize="12" />
@@ -223,14 +212,14 @@
                                         BorderThickness="1"
                                         CornerRadius="10"
                                         Padding="12,10"
-                                        Width="85">
+                                        Width="90">
                                         <StackPanel HorizontalAlignment="Center" Spacing="6">
                                             <TextBlock Text="{x:Bind FormattedTime}" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
-                                            <FontIcon Glyph="{x:Bind WeatherIconGlyph}" FontSize="20" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Center" />
-                                            <TextBlock Text="{x:Bind FormattedTemp}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                                            <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Center">
-                                                <FontIcon Glyph="&#xE774;" FontSize="9" Foreground="#38BDF8" />
-                                                <TextBlock Text="{x:Bind FormattedPrecipProb}" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <FontIcon Glyph="{x:Bind DisplayIconGlyph, Mode=OneWay}" FontSize="20" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{x:Bind DisplayPrimaryValue, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                            <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center">
+                                                <FontIcon Glyph="{x:Bind DisplaySecondaryIconGlyph, Mode=OneWay}" FontSize="9" Foreground="#38BDF8" />
+                                                <TextBlock Text="{x:Bind DisplaySecondaryValue, Mode=OneWay}" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -332,7 +321,7 @@
                 <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource DetailCardBorderStyle}">
                     <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon Glyph="&#xE774;" FontSize="14" Foreground="#38BDF8" />
+                            <FontIcon Glyph="&#xE754;" FontSize="14" Foreground="#38BDF8" />
                             <TextBlock Text="Precipitation" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <TextBlock Text="0 mm expected" FontSize="24" FontWeight="SemiBold" />
@@ -424,7 +413,7 @@
                 <Border Grid.Row="3" Grid.Column="0" Style="{StaticResource DetailCardBorderStyle}">
                     <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon Glyph="&#xE773;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <FontIcon Glyph="&#xE81D;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                             <TextBlock Text="Pressure" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <TextBlock Text="{x:Bind ViewModel.Weather.FormattedPressure, Mode=OneWay}" FontSize="28" FontWeight="SemiBold" />
@@ -440,10 +429,13 @@
                             <FontIcon Glyph="&#xE708;" FontSize="14" Foreground="#A78BFA" />
                             <TextBlock Text="Moonrise &amp; Moonset" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
-                        <TextBlock Text="{x:Bind ViewModel.Weather.SunMoon.Moonrise, Converter={StaticResource DateTimeFormatConverterWrapper}, ConverterParameter='h:mm tt', Mode=OneWay}" FontSize="24" FontWeight="SemiBold" />
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="Sets tomorrow at" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                            <TextBlock Text="{x:Bind ViewModel.Weather.SunMoon.Moonset, Converter={StaticResource DateTimeFormatConverterWrapper}, ConverterParameter='h:mm tt', Mode=OneWay}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="Rise:" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Bind ViewModel.Weather.SunMoon.Moonrise, Converter={StaticResource DateTimeFormatConverterWrapper}, ConverterParameter='h:mm tt', Mode=OneWay}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="Set:" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Bind ViewModel.Weather.SunMoon.Moonset, Converter={StaticResource DateTimeFormatConverterWrapper}, ConverterParameter='h:mm tt', Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                         </StackPanel>
                         <ProgressBar Value="45" Maximum="100" Height="4" CornerRadius="2" Margin="0,8,0,0" Foreground="#A78BFA" />
                     </StackPanel>

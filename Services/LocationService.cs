@@ -92,7 +92,7 @@ public class LocationService : ILocationService
             Elevation = 54,
             IsCurrentLocation = true,
             CurrentTemp = 18,
-            WeatherIconGlyph = "\uE9BE",
+            WeatherIconGlyph = "\uE706",
             ConditionText = "Partly Cloudy"
         };
     }

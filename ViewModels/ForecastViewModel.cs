@@ -82,6 +82,16 @@ public partial class ForecastViewModel : ObservableObject
     [ObservableProperty]
     private string _daylightSummary = "12h 30m of daylight";
 
+    [ObservableProperty]
+    private bool _isFavorite;
+
+    [ObservableProperty]
+    private bool _isDefaultStartup;
+
+    public string FavoriteIconGlyph => IsFavorite ? "\uE735" : "\uE734";
+    public string FavoriteStatusText => IsDefaultStartup ? "Startup Location" : (IsFavorite ? "Favorite" : "Add to Favorites");
+    public string FavoriteToolTip => IsDefaultStartup ? "Currently set as your startup location (opens on app launch)" : (IsFavorite ? "Favorite location (Click to set as startup location)" : "Set as favorite & startup location");
+
     public ForecastViewModel(IWeatherService weatherService, ISettingsService settingsService)
     {
         _weatherService = weatherService;
@@ -95,7 +105,64 @@ public partial class ForecastViewModel : ObservableObject
     public async Task InitializeAsync(LocationItem? location = null)
     {
         Location = location ?? MainViewModel.Current?.SelectedLocation ?? WeatherService.GetPredefinedCities()[0];
+        UpdateFavoriteState();
         await LoadForecastAsync();
+    }
+
+    public void UpdateFavoriteState()
+    {
+        if (Location == null) return;
+        var settings = _settingsService.Settings;
+        var defaultLoc = settings.DefaultLocation;
+        IsDefaultStartup = defaultLoc != null &&
+                           Math.Abs(defaultLoc.Latitude - Location.Latitude) < 0.01 &&
+                           Math.Abs(defaultLoc.Longitude - Location.Longitude) < 0.01;
+
+        IsFavorite = IsDefaultStartup || settings.SavedLocations.Any(l =>
+            Math.Abs(l.Latitude - Location.Latitude) < 0.01 &&
+            Math.Abs(l.Longitude - Location.Longitude) < 0.01);
+
+        OnPropertyChanged(nameof(FavoriteIconGlyph));
+        OnPropertyChanged(nameof(FavoriteStatusText));
+        OnPropertyChanged(nameof(FavoriteToolTip));
+    }
+
+    [RelayCommand]
+    public async Task ToggleFavoriteAsync()
+    {
+        if (Location == null) return;
+        if (IsFavorite)
+        {
+            if (!IsDefaultStartup)
+            {
+                // Promote existing favorite to default startup location
+                await SetAsDefaultStartupLocationAsync();
+                return;
+            }
+            // If already default startup, toggle off
+            await _settingsService.RemoveFavoriteLocationAsync(Location);
+            _settingsService.Settings.DefaultLocation = null;
+            await _settingsService.SaveSettingsAsync();
+        }
+        else
+        {
+            await _settingsService.AddFavoriteLocationAsync(Location);
+            if (_settingsService.Settings.DefaultLocation == null)
+            {
+                await _settingsService.SetDefaultLocationAsync(Location);
+            }
+        }
+        UpdateFavoriteState();
+        MainViewModel.Current?.RefreshFavoritesList();
+    }
+
+    [RelayCommand]
+    public async Task SetAsDefaultStartupLocationAsync()
+    {
+        if (Location == null) return;
+        await _settingsService.SetDefaultLocationAsync(Location);
+        UpdateFavoriteState();
+        MainViewModel.Current?.RefreshFavoritesList();
     }
 
     [RelayCommand]
@@ -112,6 +179,7 @@ public partial class ForecastViewModel : ObservableObject
                 DailyItems.Add(d);
             }
 
+            UpdateFavoriteState();
             UpdateFilteredHourly();
             UpdateDetailCards();
         }
@@ -159,6 +227,7 @@ public partial class ForecastViewModel : ObservableObject
 
         foreach (var h in dayHours)
         {
+            h.UpdateCategoryDisplay(SelectedCategory.ToString(), Weather.AirQuality?.AqiUS, Weather.AirQuality?.CategoryDescription);
             FilteredHourlyItems.Add(h);
         }
     }

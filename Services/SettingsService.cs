@@ -145,19 +145,40 @@ public class SettingsService : ISettingsService
     {
         if (location == null) return;
 
+        if (_currentSettings.DefaultLocation != null &&
+            Math.Abs(_currentSettings.DefaultLocation.Latitude - location.Latitude) < 0.01 &&
+            Math.Abs(_currentSettings.DefaultLocation.Longitude - location.Longitude) < 0.01)
+        {
+            _currentSettings.DefaultLocation = null;
+        }
+
         var count = _currentSettings.SavedLocations.RemoveAll(l =>
             Math.Abs(l.Latitude - location.Latitude) < 0.01 &&
             Math.Abs(l.Longitude - location.Longitude) < 0.01);
 
-        if (count > 0)
-        {
-            await SaveSettingsAsync(_currentSettings);
-        }
+        await SaveSettingsAsync(_currentSettings);
     }
 
     public async Task SetDefaultLocationAsync(LocationItem location)
     {
+        if (location == null) return;
+        location.IsFavorite = true;
         _currentSettings.DefaultLocation = location;
+        _currentSettings.UseCurrentLocationOnStartup = false;
+
+        var existing = _currentSettings.SavedLocations.FirstOrDefault(l =>
+            Math.Abs(l.Latitude - location.Latitude) < 0.01 &&
+            Math.Abs(l.Longitude - location.Longitude) < 0.01);
+
+        if (existing == null)
+        {
+            _currentSettings.SavedLocations.Add(location);
+        }
+        else
+        {
+            existing.IsFavorite = true;
+        }
+
         await SaveSettingsAsync(_currentSettings);
     }
 

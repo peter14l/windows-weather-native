@@ -4,17 +4,18 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:WindowsWeather.Controls"
     xmlns:models="using:WindowsWeather.Models"
     xmlns:vm="using:WindowsWeather.ViewModels"
     mc:Ignorable="d">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="16" Padding="24,16,24,32" MaxWidth="1300" HorizontalAlignment="Stretch">
+        <StackPanel Spacing="16" Padding="24,16,24,32" HorizontalAlignment="Stretch">
 
-            <!-- Header and Range Selector (Screenshot 9) -->
+            <!-- Header and Range Selector -->
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
-                    <TextBlock Text="Historical climate &amp; trends" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="SemiBold" />
+                    <TextBlock Text="Historical Climate &amp; Trends" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="SemiBold" />
                     <TextBlock Text="Annual weather patterns and historical records" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
 
@@ -26,7 +27,17 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Top Row: Overview Donut Chart & Key Metrics (Screenshot 9) -->
+            <!-- Interactive Climate Trend Line & Donut Chart -->
+            <Border
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="20">
+                <controls:WeatherTrendChartControl />
+            </Border>
+
+            <!-- Top Row: Overview Donut Chart & Key Metrics -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
 
                 <!-- Left: Weather Overview Card (Donut Chart & Breakdown) -->
@@ -117,7 +128,7 @@
                 </Border>
             </Grid>
 
-            <!-- Bottom: Monthly Trends Table / Grid (Screenshot 9) -->
+            <!-- Bottom: Monthly Trends Table / Grid -->
             <Border
                 Background="{ThemeResource LayerFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"

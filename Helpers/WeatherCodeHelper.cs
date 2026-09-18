@@ -44,20 +44,20 @@ public static class WeatherCodeHelper
         return weatherCode switch
         {
             0 => isDay ? "\uE706" : "\uE708", // Sun or Moon
-            1 => isDay ? "\uE9BE" : "\uE708", // Sunny Day or Moon
-            2 => "\uE9BE",                   // Partly Cloudy
+            1 => isDay ? "\uE706" : "\uE708", // Sunny or Moon
+            2 => isDay ? "\uE706" : "\uE708", // Partly Cloudy / Sun or Moon
             3 => "\uE753",                   // Cloud
             45 or 48 => "\uE753",            // Fog
-            51 or 53 or 55 => "\uE774",      // Drizzle / Rain
-            56 or 57 => "\uE774",            // Freezing Drizzle
-            61 or 63 => "\uE774",            // Moderate Rain
-            65 => "\uE774",                  // Heavy Rain
-            66 or 67 => "\uE774",            // Freezing Rain
-            71 or 73 or 75 or 77 => "\uE775",// Snow
-            80 or 81 or 82 => "\uE774",      // Showers
-            85 or 86 => "\uE775",            // Snow Showers
-            95 or 96 or 99 => "\uE776",      // Thunderstorm
-            _ => "\uE9BE"
+            51 or 53 or 55 => "\uE754",      // Drizzle / Rain
+            56 or 57 => "\uE754",            // Freezing Drizzle
+            61 or 63 => "\uE754",            // Moderate Rain
+            65 => "\uE754",                  // Heavy Rain
+            66 or 67 => "\uE754",            // Freezing Rain
+            71 or 73 or 75 or 77 => "\uE753",// Snow / Flurries
+            80 or 81 or 82 => "\uE754",      // Showers
+            85 or 86 => "\uE753",            // Snow Showers
+            95 or 96 or 99 => "\uE753",      // Thunderstorm
+            _ => isDay ? "\uE706" : "\uE708"
         };
     }
 

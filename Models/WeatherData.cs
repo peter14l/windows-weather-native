@@ -20,7 +20,7 @@ public class WeatherData
     public int CurrentCloudCover { get; set; }
     public int CurrentWeatherCode { get; set; }
     public string CurrentWeatherDescription { get; set; } = "Clear Sky";
-    public string CurrentWeatherIconGlyph { get; set; } = "\uE9BE";
+    public string CurrentWeatherIconGlyph { get; set; } = "\uE706";
     public bool IsDay { get; set; } = true;
 
     // Forecast collections

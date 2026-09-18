@@ -8,7 +8,7 @@ public class DailyWeatherItem
     public double MinTemp { get; set; }
     public int WeatherCode { get; set; }
     public string WeatherDescription { get; set; } = string.Empty;
-    public string WeatherIconGlyph { get; set; } = "\uE9BE";
+    public string WeatherIconGlyph { get; set; } = "\uE706";
     public double PrecipitationSum { get; set; } // mm
     public int RainProbabilityMax { get; set; } // %
     public double WindSpeedMax { get; set; } // km/h

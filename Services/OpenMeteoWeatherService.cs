@@ -372,6 +372,10 @@ public class OpenMeteoWeatherService : IWeatherService
         double daysToFull = ((0.5 - phaseNumber + 1.0) % 1.0) * lunarCycle;
         double daysToNew = ((1.0 - phaseNumber) % 1.0) * lunarCycle;
 
+        double moonriseHour = (6.0 + phaseNumber * 24.0) % 24.0;
+        DateTime moonrise = DateTime.Today.AddHours(moonriseHour);
+        DateTime moonset = moonrise.AddHours(12.4);
+
         return new SunMoonData
         {
             Sunrise = sunrise,
@@ -379,8 +383,8 @@ public class OpenMeteoWeatherService : IWeatherService
             DaylightDuration = daylightDuration,
             SunAltitudePercent = sunAltitude,
             IsSunUp = isSunUp,
-            Moonrise = sunset.AddMinutes(-40),
-            Moonset = sunrise.AddMinutes(50),
+            Moonrise = moonrise,
+            Moonset = moonset,
             MoonPhasePercent = phaseNumber,
             MoonPhaseName = phaseName,
             MoonIconGlyph = glyph,

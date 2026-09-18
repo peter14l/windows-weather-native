@@ -36,13 +36,28 @@ public sealed partial class ForecastPage : Page
         {
             await ViewModel.InitializeAsync();
         }
+        UpdateCategoryPillStyles(ViewModel.SelectedCategory.ToString());
     }
 
     private void OnCategoryClick(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.Tag is string tag)
         {
+            UpdateCategoryPillStyles(tag);
             ViewModel.SelectHourlyCategory(tag);
+        }
+    }
+
+    private void UpdateCategoryPillStyles(string activeTag)
+    {
+        if (CategoryPillsPanel == null) return;
+        foreach (var child in CategoryPillsPanel.Children)
+        {
+            if (child is Button btn)
+            {
+                bool isSelected = string.Equals(btn.Tag as string, activeTag, StringComparison.OrdinalIgnoreCase);
+                btn.Style = (Style)Application.Current.Resources[isSelected ? "AccentButtonStyle" : "SubtleButtonStyle"];
+            }
         }
     }
 

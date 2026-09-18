@@ -9,7 +9,7 @@ using WindowsWeather.Services;
 
 namespace WindowsWeather.ViewModels;
 
-public class CalendarDayItem
+public class CalendarDayItem : ObservableObject
 {
     public DateTime Date { get; set; }
     public int DayNumber => Date.Day;
@@ -18,12 +18,20 @@ public class CalendarDayItem
     public bool IsSelected { get; set; }
     public double HighTemp { get; set; }
     public double LowTemp { get; set; }
-    public string WeatherGlyph { get; set; } = "\uE9BE";
+    public string WeatherGlyph { get; set; } = "\uE706";
     public string WeatherDescription { get; set; } = "Sunny";
     public int RainProb { get; set; }
+    public int Humidity { get; set; } = 55;
+    public double WindSpeed { get; set; } = 14;
+    public double UvIndex { get; set; } = 5.2;
+    public double Opacity => IsCurrentMonth ? 1.0 : 0.38;
     public string FormattedHighLow => $"{Math.Round(HighTemp)}° / {Math.Round(LowTemp)}°";
-    public string FormattedRainProb => RainProb > 0 ? $"{RainProb}%" : string.Empty;
-    public string FormattedFullDate => Date.ToString("dddd, MMMM d");
+    public string FormattedRainProb => RainProb > 0 ? $"{RainProb}% rain" : "No rain";
+    public string FormattedFullDate => Date.ToString("dddd, MMMM d, yyyy");
+    public string FormattedWindSpeed => $"{Math.Round(WindSpeed)} km/h";
+    public string FormattedHumidity => $"{Humidity}%";
+    public string FormattedUv => $"{UvIndex:0.0}";
+    public string FormattedTypicalRange => $"{Math.Round(HighTemp - 2)}° to {Math.Round(HighTemp + 2)}°";
 }
 
 public partial class CalendarViewModel : ObservableObject

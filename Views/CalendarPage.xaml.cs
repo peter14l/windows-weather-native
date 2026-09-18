@@ -13,6 +13,12 @@ public sealed partial class CalendarPage : Page
         this.InitializeComponent();
     }
 
+    protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        ViewModel.GenerateCalendarMatrix();
+    }
+
     private void OnMonthTabClick(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.Content is string monthName)
